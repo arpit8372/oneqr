@@ -29,5 +29,8 @@ export default async function PublicCustomerPage({ params, searchParams }) {
     links={page.links}
     publicSlug={slug}
     qrCode={typeof qr === 'string' ? qr : undefined}
+    reviewAssistantEnabled={Boolean(
+      process.env.OPENAI_API_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY,
+    )}
   />;
 }

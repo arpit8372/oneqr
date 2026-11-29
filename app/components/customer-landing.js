@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
 import { getNativeSocialLaunch } from '../../lib/social-app-links';
+import ReviewAssistant from './review-assistant';
 import {
   GoogleIcon,
   WhatsAppIcon,
@@ -209,11 +210,13 @@ export default function CustomerLanding({
   publicSlug,
   qrCode,
   preview = false,
+  reviewAssistantEnabled = false,
 }) {
   const [toastMessage, setToastMessage] = useState(null);
   const [copiedWifi, setCopiedWifi] = useState(false);
   const [showWifiQr, setShowWifiQr] = useState(false);
   const [wifiQrDataUrl, setWifiQrDataUrl] = useState(null);
+  const [showReviewAssistant, setShowReviewAssistant] = useState(false);
 
   const showToast = (msg) => {
     setToastMessage(msg);
@@ -281,6 +284,14 @@ export default function CustomerLanding({
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.location.href = launch.appUrl;
+  };
+
+  const handlePrimaryLinkClick = (event) => {
+    trackLinkClick(primaryLink.id);
+    if (reviewLink && reviewAssistantEnabled) {
+      event.preventDefault();
+      setShowReviewAssistant(true);
+    }
   };
 
   const handleShare = async () => {
@@ -519,7 +530,7 @@ export default function CustomerLanding({
               target="_blank"
               rel="noopener noreferrer"
               className="v-primary-cta-card"
-              onClick={() => trackLinkClick(primaryLink.id)}
+              onClick={handlePrimaryLinkClick}
             >
               <div className="v-cta-icon-box">
                 {reviewLink ? <GoogleIcon size={26} /> : <WhatsAppIcon size={26} />}
@@ -529,7 +540,9 @@ export default function CustomerLanding({
                   {primaryLink.label || (reviewLink ? 'Review us' : 'Chat on WhatsApp')}
                 </span>
                 <span className="v-cta-subtitle">
-                  {reviewLink ? 'Opens Google Reviews' : 'Opens WhatsApp'}
+                  {reviewLink
+                    ? reviewAssistantEnabled ? 'Share your real experience' : 'Opens Google Reviews'
+                    : 'Opens WhatsApp'}
                 </span>
               </div>
               <div className="v-cta-arrow">
@@ -626,6 +639,13 @@ export default function CustomerLanding({
           </Link>
         </footer>
       </div>
+      {showReviewAssistant && reviewLink && (
+        <ReviewAssistant
+          businessCategory={businessCategory}
+          reviewUrl={reviewLink.url}
+          onClose={() => setShowReviewAssistant(false)}
+        />
+      )}
     </main>
   );
 }

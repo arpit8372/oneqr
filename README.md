@@ -30,6 +30,10 @@ onboarding, public customer pages, and dynamic QR codes.
    `0008_qr_analytics.sql` to record QR scans and action-link clicks and show
    per-QR aggregate analytics in the vendor dashboard. Analytics do not store
    visitor names, phone numbers, or IP addresses; counts begin after migration.
+   Apply `0009_review_draft_rate_limit.sql` to enable safe public AI review
+   drafts. It stores only a keyed visitor hash and request count; expired
+   windows are purged on later requests. It never stores review notes or raw
+   IP addresses.
 6. After applying migration 0007, provision the initial superadmin with the
    email used for their OneQR login:
    ```sql
@@ -50,8 +54,29 @@ onboarding, public customer pages, and dynamic QR codes.
 The onboarding transaction creates the user's profile, direct-business workspace,
 owner membership, business, and initial branding. Retrying returns the existing
 first business. This milestone uses the account's first business for onboarding.
-AI review assistance, a digital menu editor, and payment processing remain future
+Voice review input, a digital menu editor, and payment processing remain future
 milestones.
+
+## AI-assisted Google review drafts
+
+The public review assistant is enabled only when migration
+`0009_review_draft_rate_limit.sql` is applied and these server-only variables are
+configured:
+
+- `OPENAI_API_KEY` — OpenAI project API key.
+- `SUPABASE_SERVICE_ROLE_KEY` — Supabase service-role key, used only by the
+  server-side rate-limit endpoint.
+- `OPENAI_REVIEW_MODEL` — optional model override; defaults to `gpt-6-luna`.
+
+In Vercel, add them under the OneQR project's **Settings → Environment
+Variables** for the environments you use, then redeploy. Never prefix these
+secrets with `NEXT_PUBLIC_`, commit them, or paste them into chat. For local
+development, put them in the ignored `.env.local` file.
+
+Customers must explicitly agree before their rating, selected experience
+details, and optional notes are sent to OpenAI. OneQR does not save review text;
+the customer edits and posts the copied draft on Google themselves. Draft
+generation is limited to three requests per visitor per ten-minute window.
 
 ## Send verification emails through Brevo
 

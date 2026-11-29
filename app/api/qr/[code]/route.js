@@ -21,14 +21,20 @@ export async function GET(request, { params }) {
   if (!['png', 'svg'].includes(format)) return new Response('Unsupported QR format.', { status: 400 });
   const target = `${getAppOrigin()}/q/${qr.code}`;
   const headers = new Headers({
-    'Cache-Control': 'private, no-store',
+    'Cache-Control': 'private, max-age=300, stale-while-revalidate=3600',
     'Content-Type': format === 'svg' ? 'image/svg+xml; charset=utf-8' : 'image/png',
   });
   if (url.searchParams.get('download') === '1') {
     headers.set('Content-Disposition', `attachment; filename="oneqr-${qr.code}.${format}"`);
   }
-  const image = format === 'svg'
-    ? await QRCode.toString(target, { type: 'svg', width: 640, margin: 2 })
-    : await QRCode.toBuffer(target, { type: 'png', width: 640, margin: 2 });
+  let image;
+  try {
+    image = format === 'svg'
+      ? await QRCode.toString(target, { type: 'svg', width: 640, margin: 2 })
+      : await QRCode.toBuffer(target, { type: 'png', width: 640, margin: 2 });
+  } catch (generationError) {
+    console.error('QR image generation failed:', generationError);
+    return new Response('Could not generate this QR image.', { status: 500 });
+  }
   return new Response(image, { headers });
 }

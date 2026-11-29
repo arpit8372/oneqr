@@ -5,7 +5,7 @@ import { createQrCode, updateQrCodeStatus } from '../../actions';
 
 export default async function QrManager({ searchParams }) {
   const { client, business, error } = await getDashboardContext();
-  const { error: notice, notice: success } = await searchParams;
+  const { error: errorCode, notice } = await searchParams;
   if (error) return <p className="notice error-notice" role="alert">Could not load QR manager data.</p>;
   if (!business) {
     return (
@@ -32,48 +32,72 @@ export default async function QrManager({ searchParams }) {
 
   const published = page?.status === 'published' && page.published_content;
   const appOrigin = getAppOrigin();
+  const category = business.category?.toLowerCase() || '';
+  const isRestaurant = /restaurant|café|cafe|dining|bar/.test(category);
+  const placementExample = isRestaurant
+    ? 'Table 4 or outdoor seating'
+    : /salon|beauty|spa/.test(category)
+      ? 'Reception or styling chair'
+      : /clinic|hospital|health/.test(category)
+        ? 'Reception or consultation room'
+        : /retail|store|shop/.test(category)
+          ? 'Entrance or checkout counter'
+          : 'Reception or front desk';
 
   return (
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">Print, Share & Standees</p>
+          <p className="eyebrow">Print, share & track</p>
           <h1>Dynamic QR Codes</h1>
         </div>
         {published && (
-          <Link className="button-link secondary-link" href={`/p/${page.slug}`} target="_blank">
+          <Link className="button-link secondary-link" href={`/p/${page.slug}`} target="_blank" rel="noopener noreferrer">
             View Live Page ↗
           </Link>
         )}
       </div>
 
-      {notice === 'created' && <p className="notice" role="status">Dynamic QR code generated successfully.</p>}
+      {notice === 'created' && <p className="notice" role="status">Your QR code is ready to preview and download.</p>}
       {notice === 'updated' && <p className="notice" role="status">QR code status updated.</p>}
-      {notice === 'invalid' && <p className="notice error-notice" role="alert">Enter a name up to 80 characters.</p>}
-      {notice === 'create' && <p className="notice error-notice" role="alert">Could not create the QR code. Try again.</p>}
-      {notice === 'update' && <p className="notice error-notice" role="alert">Could not update this QR code. Try again.</p>}
-      {notice === 'page-required' && <p className="notice error-notice" role="alert">Publish your customer page before creating a QR code.</p>}
+      {errorCode === 'invalid' && <p className="notice error-notice" role="alert">Enter a name up to 80 characters.</p>}
+      {errorCode === 'create' && (
+        <p className="notice error-notice" role="alert">
+          Could not save this QR code. Refresh and retry; if it continues, ask your admin to check the QR-code migration and database permissions.
+        </p>
+      )}
+      {errorCode === 'update' && <p className="notice error-notice" role="alert">Could not update this QR code. Refresh and retry.</p>}
+      {errorCode === 'page-load' && (
+        <p className="notice error-notice" role="alert">
+          Could not check your page status. Refresh to retry; if it persists, ask your admin to check the customer-page migration.
+        </p>
+      )}
+      {errorCode === 'page-required' && (
+        <p className="notice error-notice" role="alert">
+          Publish your customer page before creating another QR code. If publishing is blocked, ask your admin to check your account plan.
+        </p>
+      )}
 
       {!published && (
         <section className="notice">
-          Publish your customer page before creating QR codes. <Link href="/dashboard/page">Open landing page editor</Link>.
+          Publish your customer page before creating QR codes. <Link href="/dashboard/page">Open page setup</Link>.
           {page?.status === 'paused' && ' The existing page is paused; republish it to reactivate your QR destinations.'}
         </section>
       )}
 
       {published && (
         <section className="panel qr-create" style={{ maxWidth: '640px', marginBottom: '28px' }}>
-          <h2>Create New Standee / Table QR</h2>
-          <p style={{ color: '#94a3b8', fontSize: '0.92rem' }}>
-            Give this QR a location name (e.g., Front Desk, Table 4, Counter Standee). Even if you edit your business page later, the printed QR code remains the same!
+          <h2>{isRestaurant ? 'Create a Table or Area QR' : 'Create a QR for Your Business'}</h2>
+          <p className="qr-create-description">
+            Name the place where customers will scan it. You can update your page later without reprinting this QR.
           </p>
           <form action={createQrCode}>
             <label>
-              QR Code Location / Name
-              <input name="name" maxLength={80} placeholder="e.g. Front Counter Standee" required />
+              {isRestaurant ? 'Table or area name' : 'QR placement name'}
+              <input name="name" maxLength={80} placeholder={`e.g. ${placementExample}`} required />
             </label>
             <button type="submit" style={{ justifySelf: 'start' }}>
-              Create Dynamic QR
+              Create QR code
             </button>
           </form>
         </section>
@@ -112,10 +136,10 @@ export default async function QrManager({ searchParams }) {
                     height="220"
                     style={{ margin: '0 auto', boxShadow: 'none' }}
                   />
-                  <p style={{ color: '#0f172a', fontWeight: '700', margin: '8px 0 0', fontSize: '0.92rem' }}>
+                  <p className="qr-print-business">
                     {business.name}
                   </p>
-                  <p style={{ color: '#64748b', fontSize: '0.78rem', margin: '2px 0 0' }}>
+                  <p className="qr-print-tip">
                     Scan with any phone camera
                   </p>
                 </div>
@@ -147,7 +171,7 @@ export default async function QrManager({ searchParams }) {
       )}
 
       {!codes?.length && published && (
-        <p className="subtle">No QR codes created yet. Use the form above to generate your first QR standee.</p>
+        <p className="subtle">No QR codes yet. Create one for your counter, storefront, service desk, or another customer touchpoint.</p>
       )}
     </>
   );

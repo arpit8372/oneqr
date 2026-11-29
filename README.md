@@ -24,8 +24,9 @@ onboarding, public customer pages, and dynamic QR codes.
    an action button, and `0006_business_profile_images.sql` to enable public
    business profile photos. Apply `0007_superadmin_vendor_subscriptions.sql`
    to enable platform administration and subscription enforcement. This
-   migration leaves existing vendors unassigned, so their public pages and QR
-   destinations stay disabled until a superadmin assigns a plan. Apply
+   migration leaves existing vendors unassigned, and new vendor workspaces also
+   need an active plan assigned by a superadmin before a page can be published
+   or its QR destination can be used. Apply
    `0008_qr_analytics.sql` to record QR scans and action-link clicks and show
    per-QR aggregate analytics in the vendor dashboard. Analytics do not store
    visitor names, phone numbers, or IP addresses; counts begin after migration.

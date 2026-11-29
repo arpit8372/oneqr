@@ -481,8 +481,9 @@ export async function publishCustomerProfileAndQr(form) {
   const { business, pageId } = await saveCustomerProfileData(client, form);
   const { data: slug, error: publishError } = await client.rpc('publish_customer_page', { p_page_id: pageId });
   if (publishError || !slug) {
-    console.error('publish_customer_page error:', publishError);
-    redirect(`/dashboard/page?error=publish&detail=${encodeURIComponent(publishError?.message || 'Publish failed')}`);
+    console.error('publish_customer_page error:', publishError || 'No published page slug was returned.');
+    const errorCode = /subscription/i.test(publishError?.message || '') ? 'subscription' : 'publish';
+    redirect(`/dashboard/page?error=${errorCode}`);
   }
 
   const { data: codes, error: qrLoadError } = await client.from('dynamic_qr_codes')
@@ -499,14 +500,15 @@ export async function publishCustomerProfileAndQr(form) {
   }
 
   if (!codes?.length) {
-    const { error: qrError } = await client.from('dynamic_qr_codes').insert({
+    const { data: qr, error: qrError } = await client.from('dynamic_qr_codes').insert({
       business_id: business.id,
       page_id: pageId,
-      name: `${business.name} Main Standee`,
-    });
-    if (qrError) {
-      console.error('dynamic_qr_codes insert error:', qrError);
-      redirect(`/dashboard/page?error=qr&detail=${encodeURIComponent(qrError.message)}`);
+      name: `${business.name} Main QR`,
+    }).select('id,code').single();
+    if (qrError || !qr?.code) {
+      const errorMessage = qrError?.message || 'QR code was not returned after insert.';
+      console.error('dynamic_qr_codes insert error:', qrError || errorMessage);
+      redirect(`/dashboard/page?error=qr&detail=${encodeURIComponent(errorMessage)}`);
     }
   }
 
@@ -617,13 +619,21 @@ export async function createQrCode(form) {
     .select('id,status')
     .eq('business_id', business.id)
     .maybeSingle();
-  if (pageError || !page || page.status !== 'published') redirect('/dashboard/qr?error=page-required');
-  const { error } = await client.from('dynamic_qr_codes').insert({
+  if (pageError) {
+    console.error('createQrCode page lookup error:', pageError);
+    redirect('/dashboard/qr?error=page-load');
+  }
+  if (!page || page.status !== 'published') redirect('/dashboard/qr?error=page-required');
+  const { data: qr, error } = await client.from('dynamic_qr_codes').insert({
     business_id: business.id,
     page_id: page.id,
     name,
-  });
-  redirect(error ? '/dashboard/qr?error=create' : '/dashboard/qr?notice=created');
+  }).select('id,code').single();
+  if (error || !qr?.code) {
+    console.error('createQrCode insert error:', error || 'QR code was not returned after insert.');
+    redirect('/dashboard/qr?error=create');
+  }
+  redirect('/dashboard/qr?notice=created');
 }
 
 export async function updateQrCodeStatus(form) {
@@ -633,11 +643,17 @@ export async function updateQrCodeStatus(form) {
   if (!['active', 'paused'].includes(status)) redirect('/dashboard/qr?error=update');
   const client = await supabase();
   const business = await getOwnedBusiness(client);
-  const { error } = await client.from('dynamic_qr_codes')
+  const { data: updated, error } = await client.from('dynamic_qr_codes')
     .update({ status, updated_at: new Date().toISOString() })
     .eq('id', id)
-    .eq('business_id', business.id);
-  redirect(error ? '/dashboard/qr?error=update' : '/dashboard/qr?notice=updated');
+    .eq('business_id', business.id)
+    .select('id')
+    .maybeSingle();
+  if (error || !updated) {
+    console.error('updateQrCodeStatus error:', error || 'QR code not found for this business.');
+    redirect('/dashboard/qr?error=update');
+  }
+  redirect('/dashboard/qr?notice=updated');
 }
 
 async function getOwnedBusiness(client) {

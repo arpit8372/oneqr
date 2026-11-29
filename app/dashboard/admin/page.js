@@ -28,8 +28,18 @@ export default async function SuperadminPage({ searchParams }) {
 
   const { data: vendors, error: vendorsError } = await client.rpc('admin_list_vendors');
   if (vendorsError) console.error('admin_list_vendors error:', vendorsError);
-  const { notice, error, detail, vendor: selectedVendorId } = await searchParams;
+  const { notice, error, detail, vendor: selectedVendorId, q: searchValue } = await searchParams;
   const rows = Array.isArray(vendors) ? vendors : [];
+  const searchQuery = typeof searchValue === 'string' ? searchValue.trim() : '';
+  const normalizedSearch = searchQuery.toLowerCase();
+  const filteredRows = normalizedSearch
+    ? rows.filter((item) => [
+        item.businessName,
+        item.tenantName,
+        item.ownerEmail,
+        item.ownerPhone,
+      ].filter(Boolean).join(' ').toLowerCase().includes(normalizedSearch))
+    : rows;
   const selectedVendor = rows.find((vendor) => vendor.tenantId === selectedVendorId);
   const now = Date.now();
   const vendor = selectedVendor;
@@ -72,23 +82,48 @@ export default async function SuperadminPage({ searchParams }) {
       )}
 
       {!selectedVendor && rows.length > 0 && (
-        <div className="admin-vendor-directory">
-          {rows.map((vendor) => {
-            const name = vendor.businessName || vendor.tenantName;
-            return (
-              <article className="panel admin-vendor-row" key={vendor.tenantId}>
-                <h2>{name}</h2>
-                <Link
-                  className="button-link"
-                  href={`/dashboard/admin?vendor=${encodeURIComponent(vendor.tenantId)}`}
-                  aria-label={`View details for ${name}`}
-                >
-                  Details
-                </Link>
-              </article>
-            );
-          })}
-        </div>
+        <>
+          <form className="admin-search" action="/dashboard/admin" method="get">
+            <label>
+              Find a vendor
+              <input
+                type="search"
+                name="q"
+                defaultValue={searchQuery}
+                placeholder="Business, workspace, owner email, or phone"
+              />
+            </label>
+            <button type="submit">Search</button>
+            {searchQuery && <Link className="button-link secondary-link" href="/dashboard/admin">Clear</Link>}
+            <span className="subtle" aria-live="polite">
+              Showing {filteredRows.length} of {rows.length} vendors
+            </span>
+          </form>
+          {filteredRows.length === 0 ? (
+            <section className="panel">
+              <h2>No matching vendors</h2>
+              <p>Try a business name, workspace, or owner contact.</p>
+            </section>
+          ) : (
+            <div className="admin-vendor-directory">
+              {filteredRows.map((vendor) => {
+                const name = vendor.businessName || vendor.tenantName;
+                return (
+                  <article className="panel admin-vendor-row" key={vendor.tenantId}>
+                    <h2>{name}</h2>
+                    <Link
+                      className="button-link"
+                      href={`/dashboard/admin?vendor=${encodeURIComponent(vendor.tenantId)}`}
+                      aria-label={`View details for ${name}`}
+                    >
+                      Details
+                    </Link>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
 
       {selectedVendor && (

@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { isConfigured, supabase } from '../lib/supabase';
 import { authenticate } from './actions';
-import { QrBrandIcon, StarIcon, WhatsAppIcon, InstagramIcon, LocationIcon, WifiIcon } from './components/icons';
+import { QrBrandIcon, StarIcon, WhatsAppIcon, LocationIcon } from './components/icons';
 
 const notices = {
   'check-email': 'Check your inbox for your 6-digit confirmation code.',
@@ -29,34 +29,31 @@ export default async function Home({ searchParams }) {
           <QrBrandIcon size={34} />
           <span className="wordmark">OneQR</span>
         </div>
-        <h1>One QR for your entire business.</h1>
+        <p className="eyebrow">OneQR · Built for local businesses</p>
+        <h1>One QR. More ways to get chosen.</h1>
         <p>
-          Give customers a single place to find your WhatsApp chat, Google Reviews, Instagram, Directions, Menu, and Wi-Fi.
+          One simple page for customers to message, call, find your location, read reviews, and explore your business.
         </p>
 
         <div className="hero-feature-chips">
           <span className="feature-chip">
-            <WhatsAppIcon size={16} /> WhatsApp Chat
+            <WhatsAppIcon size={16} /> Works for any business
           </span>
           <span className="feature-chip">
-            <StarIcon size={14} /> Google Reviews
+            <StarIcon size={14} /> Edit without reprinting
           </span>
           <span className="feature-chip">
-            <InstagramIcon size={15} /> Social Links
-          </span>
-          <span className="feature-chip">
-            <LocationIcon size={15} /> Directions
-          </span>
-          <span className="feature-chip">
-            <WifiIcon size={15} /> Guest Wi-Fi
+            <LocationIcon size={15} /> Simple scan analytics
           </span>
         </div>
+        <p className="industry-note">For clinics, salons, retail shops, cafés, restaurants, and local services.</p>
       </section>
 
-      <section className="panel" style={{ backdropFilter: 'blur(16px)' }}>
-        <h2>Business Workspace</h2>
-        <p style={{ color: '#94a3b8', fontSize: '0.92rem', marginBottom: '20px' }}>
-          Sign in to manage your customer landing page and dynamic QR code.
+      <section className="panel">
+        <p className="eyebrow">Vendor portal</p>
+        <h2>Manage your business</h2>
+        <p className="page-description">
+          Sign in to edit your customer page, QR codes, and performance.
         </p>
 
         {message && (
@@ -101,7 +98,7 @@ export default async function Home({ searchParams }) {
               formAction={authenticate.bind(null, 'signup')}
               disabled={!configured}
             >
-              Create free account
+              Create vendor account
             </button>
           </div>
         </form>

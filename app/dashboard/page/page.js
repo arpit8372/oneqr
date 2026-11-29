@@ -129,6 +129,7 @@ const errorMessages = {
   link: 'Check the enabled buttons and links. WhatsApp and Instagram need valid entries.',
   'review-url': 'Add a valid Google Review link before turning that button on.',
   publish: 'Could not publish your page. Check the details and try again.',
+  subscription: 'Your account plan is not active yet. Ask your OneQR admin to activate it, then publish again.',
   qr: 'Your page was published, but its QR code could not be loaded or created. Try Publish again.',
 };
 
@@ -246,7 +247,7 @@ export default async function LandingPageEditor({ searchParams }) {
 
       {setup && (
         <p className="notice">
-          Welcome! Customize this QR page for your client/business. Choose only the platforms they need — everything is optional!
+          Welcome. Add your business details and choose only the customer actions you want to show.
         </p>
       )}
 
@@ -257,7 +258,7 @@ export default async function LandingPageEditor({ searchParams }) {
           <div className="section-heading">
             <div>
               <span className="step-number">1</span>
-              <h2>Client / Business Identity</h2>
+              <h2>Business identity</h2>
               <p>Works for any Clinic, Hospital, Restaurant, Salon, Store, IT Agency or Local Service.</p>
             </div>
           </div>
@@ -266,7 +267,7 @@ export default async function LandingPageEditor({ searchParams }) {
             Business / Client name *
             <input
               name="business_name"
-              defaultValue={business?.name ?? 'Vistara Digital'}
+              defaultValue={business?.name ?? ''}
               maxLength={100}
               placeholder="e.g. City Dental Clinic, Apex Hospital, Maya Bakery"
               required
@@ -348,10 +349,10 @@ export default async function LandingPageEditor({ searchParams }) {
             Tagline / Bio
             <textarea
               name="description"
-              defaultValue={page?.description ?? 'Premium Web Development & Digital Growth Agency.'}
+              defaultValue={page?.description ?? ''}
               maxLength={600}
               rows={3}
-              placeholder="e.g. 24x7 Emergency Care, Advanced Orthodontics & Dental Implants."
+              placeholder="What should customers know about your business?"
             />
           </label>
         </section>
@@ -362,7 +363,7 @@ export default async function LandingPageEditor({ searchParams }) {
             <div>
               <span className="step-number">3</span>
               <h2>Contact, Location, Offer & Wi-Fi (Optional)</h2>
-              <p style={{ color: '#38bdf8', fontWeight: '600' }}>
+              <p className="builder-help">
                 All fields below are 100% optional. Only filled fields will appear on the customer page!
               </p>
             </div>
@@ -427,7 +428,7 @@ export default async function LandingPageEditor({ searchParams }) {
               Special offer / Highlight card
               <textarea
                 name="offer_text"
-                defaultValue={page?.offer_text ?? 'Flat 10% off on first visit'}
+                defaultValue={page?.offer_text ?? ''}
                 maxLength={180}
                 rows={2}
                 placeholder="e.g. Flat 10% off on first visit, or Free Dental Checkup on Weekdays"
@@ -496,7 +497,7 @@ export default async function LandingPageEditor({ searchParams }) {
                   </summary>
 
                   <div className="button-fields">
-                    <label className="checkbox-label" style={{ fontWeight: '700', color: '#38bdf8' }}>
+                    <label className="checkbox-label">
                       <input
                         type="checkbox"
                         name={`enable_${cfg.key}`}
@@ -549,7 +550,7 @@ export default async function LandingPageEditor({ searchParams }) {
                           defaultValue={business?.review_url ?? ''}
                           placeholder="https://g.page/r/.../review or Google Maps review link"
                         />
-                        <span className="field-help">Customers click this to immediately leave a 5-star Google review!</span>
+                        <span className="field-help">Customers can open your Google page and leave a review.</span>
                       </label>
                     )}
 
@@ -593,7 +594,7 @@ export default async function LandingPageEditor({ searchParams }) {
           </button>
         </div>
 
-        <section className="panel" style={{ marginTop: '28px', maxWidth: '860px', borderColor: 'rgba(56, 189, 248, 0.35)' }}>
+        <section className="panel publish-panel" style={{ marginTop: '28px', maxWidth: '860px' }}>
           <div className="section-heading">
             <div>
               <h2>{isPublished ? 'Customer Page is Live' : 'Publish Customer Page & QR'}</h2>
@@ -604,8 +605,8 @@ export default async function LandingPageEditor({ searchParams }) {
               </p>
             </div>
             <div className="actions">
-              <button type="submit" formAction={publishCustomerProfileAndQr} style={{ background: '#16a34a', borderColor: '#16a34a', padding: '12px 24px', fontSize: '1rem' }}>
-                {isPublished ? '✓ Republish Updates' : '🚀 Publish Page & QR'}
+              <button type="submit" formAction={publishCustomerProfileAndQr} style={{ padding: '12px 24px', fontSize: '1rem' }}>
+                {isPublished ? 'Republish updates' : 'Publish page & create QR'}
               </button>
               {isPublished && (
                 <button type="submit" formAction={pauseCustomerPage} className="secondary">

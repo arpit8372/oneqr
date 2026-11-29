@@ -25,7 +25,7 @@ export default async function DraftPreview() {
         <Link className="button-link secondary-link" href="/dashboard/page" style={{ padding: '6px 14px', fontSize: '0.86rem' }}>
           ← Back to editor
         </Link>
-        <span style={{ color: '#94a3b8', fontSize: '0.86rem', fontWeight: '600' }}>
+        <span className="preview-toolbar-label">
           Live Mobile Preview (Draft)
         </span>
       </div>

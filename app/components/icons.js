@@ -181,7 +181,7 @@ export function CheckIcon({ size = 16, className = '' }) {
 export function QrBrandIcon({ size = 28, className = '' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="url(#brand-qr-grad)" />
+      <rect width="32" height="32" rx="8" fill="#111111" />
       <rect x="6" y="6" width="8" height="8" rx="2" stroke="#FFFFFF" strokeWidth="2" fill="none" />
       <rect x="9" y="9" width="2" height="2" fill="#FFFFFF" />
       <rect x="18" y="6" width="8" height="8" rx="2" stroke="#FFFFFF" strokeWidth="2" fill="none" />
@@ -189,12 +189,6 @@ export function QrBrandIcon({ size = 28, className = '' }) {
       <rect x="6" y="18" width="8" height="8" rx="2" stroke="#FFFFFF" strokeWidth="2" fill="none" />
       <rect x="9" y="21" width="2" height="2" fill="#FFFFFF" />
       <path d="M18 19h4v4h-4zM22 23h4v3h-4zM18 24h3v2h-3z" fill="#FFFFFF" />
-      <defs>
-        <linearGradient id="brand-qr-grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#2563eb" />
-          <stop offset="1" stopColor="#0ea5e9" />
-        </linearGradient>
-      </defs>
     </svg>
   );
 }
@@ -202,22 +196,10 @@ export function QrBrandIcon({ size = 28, className = '' }) {
 export function PhoenixAvatarIcon({ size = 52, className = '' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
-      <defs>
-        <radialGradient id="phoenix-bg" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#1e3a8a" />
-          <stop offset="70%" stopColor="#0f172a" />
-          <stop offset="100%" stopColor="#020617" />
-        </radialGradient>
-        <linearGradient id="phoenix-glow" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#38bdf8" />
-          <stop offset="50%" stopColor="#60a5fa" />
-          <stop offset="100%" stopColor="#818cf8" />
-        </linearGradient>
-      </defs>
-      <circle cx="32" cy="32" r="30" fill="url(#phoenix-bg)" stroke="url(#phoenix-glow)" strokeWidth="2.5" />
+      <circle cx="32" cy="32" r="30" fill="#111111" />
       {/* Stylized Phoenix / Bird soaring */}
-      <path d="M32 14c2 3.5 6 7 11 8.5-4 1.5-7.5 2-10 4.5 5 1 9.5 3 13 6.5-6 .5-10.5 1-13.5 4.5 4 .5 7 1.5 9.5 4-7 1.5-11 4-13.5 8.5-1-4-2-7-5-9 3-2 6-4.5 6-7.5s-2-5-4.5-6.5c3-1.5 5.5-4 6.5-9z" fill="url(#phoenix-glow)" />
-      <path d="M32 14c-2 3.5-6 7-11 8.5 4 1.5 7.5 2 10 4.5-5 1-9.5 3-13 6.5 6 .5 10.5 1 13.5 4.5-4 .5-7 1.5-9.5 4 7 1.5 11 4 13.5 8.5 1-4 2-7 5-9-3-2-6-4.5-6-7.5s2-5 4.5-6.5c-3-1.5-5.5-4-6.5-9z" fill="url(#phoenix-glow)" opacity="0.85" />
+      <path d="M32 14c2 3.5 6 7 11 8.5-4 1.5-7.5 2-10 4.5 5 1 9.5 3 13 6.5-6 .5-10.5 1-13.5 4.5 4 .5 7 1.5 9.5 4-7 1.5-11 4-13.5 8.5-1-4-2-7-5-9 3-2 6-4.5 6-7.5s-2-5-4.5-6.5c3-1.5 5.5-4 6.5-9z" fill="#ffffff" />
+      <path d="M32 14c-2 3.5-6 7-11 8.5 4 1.5 7.5 2 10 4.5-5 1-9.5 3-13 6.5 6 .5 10.5 1 13.5 4.5-4 .5-7 1.5-9.5 4 7 1.5 11 4 13.5 8.5 1-4 2-7 5-9-3-2-6-4.5-6-7.5s2-5 4.5-6.5c-3-1.5-5.5-4-6.5-9z" fill="#ffffff" opacity="0.85" />
       <circle cx="32" cy="18" r="2.2" fill="#ffffff" />
     </svg>
   );

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { requireDashboardUser } from '../../lib/dashboard';
 import { signOut } from '../actions';
+import DashboardMobileMenu from '../components/dashboard-mobile-menu';
 import { QrBrandIcon } from '../components/icons';
 
 export default async function DashboardLayout({ children }) {
@@ -10,10 +11,13 @@ export default async function DashboardLayout({ children }) {
   return (
     <div className="dashboard-shell">
       <header className="dashboard-header">
-        <Link className="wordmark" href="/dashboard" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-          <QrBrandIcon size={26} />
-          <span>OneQR</span>
-        </Link>
+        <div className="dashboard-brand">
+          <DashboardMobileMenu isSuperAdmin={Boolean(isSuperAdmin)} />
+          <Link className="wordmark" href="/dashboard" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <QrBrandIcon size={26} />
+            <span>OneQR</span>
+          </Link>
+        </div>
         <nav className="dashboard-nav" aria-label="Business dashboard">
           <Link href="/dashboard">Overview</Link>
           <Link href="/dashboard/page">Page Editor</Link>

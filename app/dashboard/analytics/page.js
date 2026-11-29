@@ -69,7 +69,7 @@ export default async function AnalyticsPage() {
           <h1>Analytics</h1>
           <p className="page-description">See which QR placements get attention and what customers tap next.</p>
         </div>
-        <Link className="button-link secondary-link" href="/dashboard/qr">Manage QR codes</Link>
+        <Link className="button-link secondary-link" href="/dashboard/qr">Create & download QR codes</Link>
       </div>
 
       <p className="subtle analytics-privacy-note">
@@ -99,43 +99,45 @@ export default async function AnalyticsPage() {
         </section>
       </div>
 
-      <section className="panel analytics-section">
-        <h2>What customers tap</h2>
-        <ActionCounts actions={actions} />
-      </section>
+      <div className="analytics-details-grid">
+        <section className="panel analytics-section">
+          <h2>What customers tap</h2>
+          <ActionCounts actions={actions} />
+        </section>
 
-      <section className="analytics-section">
-        <h2>Compare QR placements</h2>
-        {qrCodes.length ? (
-          <div className="analytics-qr-list">
-            {rankedQrCodes.map((qr) => (
-              <article className="panel analytics-qr-card" key={qr.id}>
-                <div className="analytics-qr-heading">
-                  <h3>{qr.name}</h3>
-                  <span>{Number(qr.scans) || 0} scans · {Number(qr.clicks) || 0} actions</span>
-                </div>
-                <div
-                  className="analytics-scan-bar"
-                  role="img"
-                  aria-label={`${Number(qr.scans) || 0} scans`}
-                >
-                  <span
-                    style={{
-                      width: `${totalScans ? Math.min(100, Math.round(((Number(qr.scans) || 0) / totalScans) * 100)) : 0}%`,
-                    }}
-                  />
-                </div>
-                <ActionCounts actions={qr.actions} />
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div className="panel analytics-empty">
-            <p className="subtle">Create a QR code and put it where customers can scan. We’ll show scans and the actions they take here.</p>
-            <Link className="button-link" href="/dashboard/qr">Create your first QR</Link>
-          </div>
-        )}
-      </section>
+        <section className="analytics-section">
+          <h2>Compare QR placements</h2>
+          {qrCodes.length ? (
+            <div className="analytics-qr-list">
+              {rankedQrCodes.map((qr) => (
+                <article className="panel analytics-qr-card" key={qr.id}>
+                  <div className="analytics-qr-heading">
+                    <h3>{qr.name}</h3>
+                    <span>{Number(qr.scans) || 0} scans · {Number(qr.clicks) || 0} actions</span>
+                  </div>
+                  <div
+                    className="analytics-scan-bar"
+                    role="img"
+                    aria-label={`${Number(qr.scans) || 0} scans`}
+                  >
+                    <span
+                      style={{
+                        width: `${totalScans ? Math.min(100, Math.round(((Number(qr.scans) || 0) / totalScans) * 100)) : 0}%`,
+                      }}
+                    />
+                  </div>
+                  <ActionCounts actions={qr.actions} />
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="panel analytics-empty">
+              <p className="subtle">Create a QR code and put it where customers can scan. We’ll show scans and the actions they take here.</p>
+              <Link className="button-link" href="/dashboard/qr">Create your first QR</Link>
+            </div>
+          )}
+        </section>
+      </div>
     </>
   );
 }

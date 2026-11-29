@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import ProfileImageInput from '../../components/profile-image-input';
 import { getDashboardContext } from '../../../lib/dashboard';
 import { pauseCustomerPage, publishCustomerProfileAndQr, saveCustomerProfile } from '../../actions';
 import {
@@ -327,12 +328,10 @@ export default async function LandingPageEditor({ searchParams }) {
                 height={72}
               />
             )}
-            <input
-              type="file"
-              name="profile_image"
-              accept="image/jpeg,image/png,image/webp"
-            />
-            <span className="field-help">JPG, PNG, or WebP; maximum 2 MB. This photo appears on your public QR page.</span>
+            <ProfileImageInput />
+            <span className="field-help">
+              JPG, PNG, or WebP; maximum 2 MB. New uploads are optimized for your public QR page. Re-upload an existing photo once to optimize it.
+            </span>
           </label>
         </section>
 

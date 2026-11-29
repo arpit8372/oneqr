@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
+import { getNativeSocialLaunch } from '../../lib/social-app-links';
 import {
   GoogleIcon,
   WhatsAppIcon,
@@ -253,6 +254,33 @@ export default function CustomerLanding({
     }).then((response) => {
       if (!response.ok) console.error('QR action analytics failed:', response.status);
     }).catch((error) => console.error('QR action analytics failed:', error));
+  };
+
+  const handleActionClick = (event, card) => {
+    trackLinkClick(card.analyticsKey);
+    if (typeof navigator === 'undefined') return;
+
+    const launch = getNativeSocialLaunch(card.platform, card.url, {
+      userAgent: navigator.userAgent,
+      platform: navigator.platform,
+      maxTouchPoints: navigator.maxTouchPoints,
+    });
+    if (!launch) return;
+
+    event.preventDefault();
+    const fallbackTimer = window.setTimeout(() => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      if (document.visibilityState === 'visible') window.location.assign(launch.fallbackUrl);
+    }, 900);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        window.clearTimeout(fallbackTimer);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.location.href = launch.appUrl;
   };
 
   const handleShare = async () => {
@@ -523,7 +551,7 @@ export default function CustomerLanding({
                   target={card.url.startsWith('tel:') ? '_self' : '_blank'}
                   rel={card.url.startsWith('tel:') ? undefined : 'noopener noreferrer'}
                   className="v-action-tile"
-                  onClick={() => trackLinkClick(card.analyticsKey)}
+                  onClick={(event) => handleActionClick(event, card)}
                 >
                   <div className="v-tile-icon-wrap">
                     {renderPlatformIcon(card.platform)}

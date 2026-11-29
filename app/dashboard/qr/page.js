@@ -49,7 +49,10 @@ export default async function QrManager({ searchParams }) {
       <div className="page-heading">
         <div>
           <p className="eyebrow">Print, share & track</p>
-          <h1>Dynamic QR Codes</h1>
+          <h1>QR Codes</h1>
+          <p className="page-description">
+            Create a trackable QR for each place customers find you. Download it to print, pause it any time, and see scans in Analytics.
+          </p>
         </div>
         {published && (
           <Link className="button-link secondary-link" href={`/p/${page.slug}`} target="_blank" rel="noopener noreferrer">
@@ -89,7 +92,7 @@ export default async function QrManager({ searchParams }) {
         <section className="panel qr-create" style={{ maxWidth: '640px', marginBottom: '28px' }}>
           <h2>{isRestaurant ? 'Create a Table or Area QR' : 'Create a QR for Your Business'}</h2>
           <p className="qr-create-description">
-            Name the place where customers will scan it. You can update your page later without reprinting this QR.
+            Name the place where customers will scan it. This QR stays the same when you update your page, and you can pause or download it below.
           </p>
           <form action={createQrCode}>
             <label>

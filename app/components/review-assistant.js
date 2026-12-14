@@ -33,7 +33,6 @@ function Choices({ title, options, selected, onChange }) {
 }
 
 export default function ReviewAssistant({ businessCategory, reviewServices, publicSlug, reviewUrl, onClose }) {
-  const options = reviewOptions(businessCategory, reviewServices);
   const draftRef = useRef(null);
   const [showResult, setShowResult] = useState(false);
   const copyRef = useRef(null);
@@ -43,6 +42,12 @@ export default function ReviewAssistant({ businessCategory, reviewServices, publ
   const [rating, setRating] = useState(null);
   const [services, setServices] = useState([]);
   const [experiences, setExperiences] = useState([]);
+  const options = reviewOptions(businessCategory, reviewServices, services);
+  function changeServices(next) {
+    const available = reviewOptions(businessCategory, reviewServices, next).experiences;
+    setServices(next);
+    setExperiences(previous => previous.filter(label => available.includes(label)));
+  }
   const [details, setDetails] = useState('');
   const [consented, setConsented] = useState(false);
   const [draft, setDraft] = useState('');
@@ -229,14 +234,18 @@ export default function ReviewAssistant({ businessCategory, reviewServices, publ
         ) : (
           <>
             <p id="review-assistant-description" className="review-assistant-intro">
-              Choose what you used, then tell us how it went. You can share both good and bad experiences.
+              Choose what you used. Pick any highlights that fit, or describe your experience in your own words.
             </p>
 
             <form onSubmit={handleGenerate}>
               <Choices title="1. Which services did you use?" options={options.services}
-                selected={services} onChange={setServices} />
-              <Choices title="2. How did it go?" options={options.experiences}
-                selected={experiences} onChange={setExperiences} />
+                selected={services} onChange={changeServices} />
+              {services.length > 0 ? (
+                <Choices title="2. What did you like?" options={options.experiences}
+                  selected={experiences} onChange={setExperiences} />
+              ) : (
+                <p className="review-assistant-note">2. Select a service to see its highlights.</p>
+              )}
               <fieldset className="review-rating-fieldset">
                 <legend>3. Overall rating</legend>
                 <div className="review-rating-options">

@@ -4,20 +4,9 @@ import CustomerLanding from '../../../components/customer-landing';
 import { getDashboardContext } from '../../../../lib/dashboard';
 
 export default async function DraftPreview() {
-  const { client, business, error } = await getDashboardContext();
+  const { page, links, business, error } = await getDashboardContext('editor');
   if (error || !business) redirect('/dashboard');
-  const { data: page, error: pageError } = await client
-    .from('customer_pages')
-    .select('id,headline,description,offer_text,wifi_ssid,wifi_password')
-    .eq('business_id', business.id)
-    .maybeSingle();
-  if (pageError || !page) redirect('/dashboard/page');
-  const { data: links, error: linksError } = await client
-    .from('customer_page_links')
-    .select('id,kind,label,url,is_visible')
-    .eq('page_id', page.id)
-    .order('sort_order');
-  if (linksError) redirect('/dashboard/page?error=load');
+  if (!page) redirect('/dashboard/page');
 
   return (
     <div style={{ background: '#0b1324', minHeight: '100svh' }}>

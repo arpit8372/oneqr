@@ -179,33 +179,10 @@ function matchExistingLink(links, platformKey) {
 }
 
 export default async function LandingPageEditor({ searchParams }) {
-  const { client, business, error } = await getDashboardContext();
+  const { page, links, business, error } = await getDashboardContext('editor');
   const { error: errorCode, notice: success, setup, detail } = await searchParams;
   const notice = errorCode || success;
   if (error) return <p className="notice error-notice" role="alert">Could not load business data.</p>;
-
-  let page = null;
-  let links = [];
-  if (business) {
-    const pageResult = await client
-      .from('customer_pages')
-      .select('id,slug,headline,description,offer_text,wifi_ssid,wifi_password,status')
-      .eq('business_id', business.id)
-      .maybeSingle();
-    if (pageResult.error) return <p className="notice error-notice" role="alert">Apply the customer-page migration to edit this page.</p>;
-    page = pageResult.data;
-
-    if (page) {
-      const linkResult = await client
-        .from('customer_page_links')
-        .select('id,kind,label,url,sort_order,is_visible')
-        .eq('page_id', page.id)
-        .order('sort_order')
-        .order('created_at');
-      if (linkResult.error) return <p className="notice error-notice" role="alert">Could not load page buttons. Refresh to retry.</p>;
-      links = linkResult.data ?? [];
-    }
-  }
 
   const businessTypeIsPreset = businessCategoryOptions.includes(business?.category);
   const profileEmoji = business?.business_branding?.profile_emoji ?? profileEmojis[0];

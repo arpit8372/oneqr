@@ -4,7 +4,7 @@ import { getAppOrigin } from '../../../lib/app-origin';
 import { createQrCode, updateQrCodeStatus } from '../../actions';
 
 export default async function QrManager({ searchParams }) {
-  const { client, business, error } = await getDashboardContext();
+  const { page, codes, business, error } = await getDashboardContext('qr');
   const { error: errorCode, notice } = await searchParams;
   if (error) return <p className="notice error-notice" role="alert">Could not load QR manager data.</p>;
   if (!business) {
@@ -16,21 +16,7 @@ export default async function QrManager({ searchParams }) {
     );
   }
 
-  const { data: page, error: pageError } = await client
-    .from('customer_pages')
-    .select('id,slug,status,published_content')
-    .eq('business_id', business.id)
-    .maybeSingle();
-  if (pageError) return <p className="notice error-notice" role="alert">Apply the customer-page migration to manage QR codes.</p>;
-
-  const { data: codes, error: codesError } = await client
-    .from('dynamic_qr_codes')
-    .select('id,code,name,status,created_at')
-    .eq('business_id', business.id)
-    .order('created_at', { ascending: false });
-  if (codesError) return <p className="notice error-notice" role="alert">Could not load QR codes. Refresh to retry.</p>;
-
-  const published = page?.status === 'published' && page.published_content;
+  const published = page?.status === 'published' && page.hasContent;
   const appOrigin = getAppOrigin();
   const category = business.category?.toLowerCase() || '';
   const isRestaurant = /restaurant|café|cafe|dining|bar/.test(category);
@@ -132,6 +118,7 @@ export default async function QrManager({ searchParams }) {
 
                 <div style={{ background: '#ffffff', borderRadius: '16px', padding: '16px', margin: '14px 0', textAlign: 'center' }}>
                   <img
+                    loading="lazy"
                     className="qr-preview"
                     src={`/api/qr/${qr.code}?format=png`}
                     alt={`QR code for ${qr.name}`}

@@ -4,7 +4,7 @@ import { getDashboardContext } from '../../lib/dashboard';
 import { PhoenixAvatarIcon } from '../components/icons';
 
 export default async function Dashboard({ searchParams }) {
-  const { client, business, error } = await getDashboardContext();
+  const { page, business, error } = await getDashboardContext();
   const { error: notice } = await searchParams;
 
   if (error) {
@@ -16,20 +16,6 @@ export default async function Dashboard({ searchParams }) {
   }
 
   if (!business) redirect('/dashboard/page?setup=1');
-
-  const { data: page, error: pageError } = await client
-    .from('customer_pages')
-    .select('id,slug,status')
-    .eq('business_id', business.id)
-    .maybeSingle();
-
-  if (pageError) {
-    return (
-      <section className="panel notice error-notice" role="alert">
-        Could not load customer page data. Check the database connection.
-      </section>
-    );
-  }
 
   const isPublished = page?.status === 'published';
   const nextAction = {

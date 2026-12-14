@@ -32,7 +32,7 @@ function ActionCounts({ actions = [] }) {
 }
 
 export default async function AnalyticsPage() {
-  const { client, business, error: contextError } = await getDashboardContext();
+  const { client, business, error: contextError } = await getDashboardContext('analytics');
   if (contextError) {
     return <p className="notice error-notice" role="alert">Could not load analytics. Refresh to retry.</p>;
   }

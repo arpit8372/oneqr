@@ -1,12 +1,9 @@
 'use server';
 
-import { randomUUID } from 'node:crypto';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { isConfigured, supabase } from '../lib/supabase';
+import { isConfigured, getClient } from '../lib/client';
 
 const profileEmojis = ['🏪', '🍽️', '☕', '✂️', '💇', '🛍️', '🥐', '🌿', '🐾', '🏋️', '📸', '✨'];
-const profileImageBucket = 'business-profile-images';
 const maxProfileImageSize = 2 * 1024 * 1024;
 const profileImageExtensions = {
   'image/jpeg': 'jpg',
@@ -61,27 +58,13 @@ async function saveBusinessProfileImage(client, businessId, form) {
     redirect('/dashboard/page?error=image');
   }
 
-  const storage = client.storage.from(profileImageBucket);
-  const path = `${businessId}/${randomUUID()}.${extension}`;
-  const { error: uploadError } = await storage.upload(path, file, {
-    cacheControl: '31536000',
-    contentType: file.type,
-    upsert: false,
-  });
-  if (uploadError) {
-    console.error('saveBusinessProfileImage uploadError:', uploadError);
-    redirect(`/dashboard/page?error=image&detail=${encodeURIComponent(uploadError.message)}`);
-  }
-
-  const { data: { publicUrl } } = storage.getPublicUrl(path);
   const { error: saveError } = await client.rpc('save_business_profile_image', {
     p_business_id: businessId,
-    p_logo_url: publicUrl,
+    p_bytes: Buffer.from(await file.arrayBuffer()),
+    p_mime: file.type,
   });
   if (saveError) {
     console.error('saveBusinessProfileImage saveError:', saveError);
-    const { error: cleanupError } = await storage.remove([path]);
-    if (cleanupError) console.error('saveBusinessProfileImage cleanupError:', cleanupError);
     redirect(`/dashboard/page?error=image&detail=${encodeURIComponent(saveError.message)}`);
   }
 }
@@ -176,53 +159,16 @@ export async function authenticate(intent, form) {
   const signup = intent === 'signup';
   if (!email || password.length < 8 || password.length > 128) redirect('/?notice=invalid');
 
-  const client = await supabase();
-  if (signup) {
-    const { data, error } = await client.auth.signUp({ email, password });
-    if (error) redirect('/?notice=signup-error');
-    if (data.session) redirect('/dashboard');
-    await setPendingEmail(email);
-    redirect('/auth/verify');
-  }
-  const { error } = await client.auth.signInWithPassword({ email, password });
-  redirect(error ? '/?notice=login-error' : '/dashboard');
-}
-
-async function setPendingEmail(email) {
-  (await cookies()).set('oneqr_pending_email', email, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/auth/verify',
-    maxAge: 60 * 60,
-  });
-}
-
-export async function verifySignup(form) {
-  const jar = await cookies();
-  const email = jar.get('oneqr_pending_email')?.value;
-  if (!isConfigured() || !email) redirect('/');
-  const token = String(form.get('code') ?? '').trim();
-  if (!/^[0-9]{6}$/.test(token)) redirect('/auth/verify?notice=invalid');
-  const client = await supabase();
-  const { data, error } = await client.auth.verifyOtp({ email, token, type: 'email' });
-  if (error || !data.session) redirect('/auth/verify?notice=invalid');
-  jar.set('oneqr_pending_email', '', { path: '/auth/verify', maxAge: 0 });
+  const client = await getClient();
+  const { error } = await client.auth.authenticate(intent, email, password);
+  if (error) redirect(signup ? '/?notice=signup-error' : '/?notice=login-error');
   redirect('/dashboard');
-}
-
-export async function resendSignupCode() {
-  const email = (await cookies()).get('oneqr_pending_email')?.value;
-  if (!isConfigured() || !email) redirect('/');
-  const client = await supabase();
-  const { error } = await client.auth.resend({ type: 'signup', email });
-  redirect(error ? '/auth/verify?notice=resend-error' : '/auth/verify?notice=resent');
 }
 
 export async function signOut() {
   if (!isConfigured()) redirect('/');
-  const client = await supabase();
-  const { error } = await client.auth.signOut({ scope: 'local' });
+  const client = await getClient();
+  const { error } = await client.auth.signOut();
   redirect(error ? '/dashboard?error=signout' : '/');
 }
 
@@ -244,8 +190,6 @@ async function persistPageDraft(client, business, form) {
 
   let rawPass = String(form.get('wifi_password') ?? '').trim();
   if (rawPass.length > 64) rawPass = rawPass.slice(0, 64);
-  // PostgreSQL check constraint: check (wifi_ssid is not null or wifi_password is null)
-  // and check (wifi_password is null or length(wifi_password) between 1 and 64)
   const wifiPassword = (wifiSsid && rawPass.length > 0) ? rawPass : null;
 
   const pageDetails = {
@@ -373,16 +317,7 @@ async function saveCustomerProfileData(client, form) {
     p_location_url: locationUrl || null,
   };
 
-  let { data: businessId, error: profileError } = await client.rpc('save_business_profile_details', rpcParams);
-
-  // If failed due to database constraint on category in 0001 foundation (e.g. category not in Restaurant/Salon/Other):
-  if (profileError && !businessId) {
-    console.warn('save_business_profile_details initial attempt failed:', profileError.message);
-    rpcParams.p_category = 'Other';
-    const retryRes = await client.rpc('save_business_profile_details', rpcParams);
-    businessId = retryRes.data;
-    profileError = retryRes.error;
-  }
+  const { data: businessId, error: profileError } = await client.rpc('save_business_profile_details', rpcParams);
 
   if (!businessId) {
     console.error('save_business_profile_details final error:', profileError);
@@ -470,14 +405,14 @@ async function saveCustomerProfileData(client, form) {
 
 export async function saveCustomerProfile(form) {
   if (!isConfigured()) redirect('/');
-  const client = await supabase();
+  const client = await getClient();
   await saveCustomerProfileData(client, form);
   redirect('/dashboard/page?notice=saved');
 }
 
 export async function publishCustomerProfileAndQr(form) {
   if (!isConfigured()) redirect('/');
-  const client = await supabase();
+  const client = await getClient();
   const { business, pageId } = await saveCustomerProfileData(client, form);
   const { data: slug, error: publishError } = await client.rpc('publish_customer_page', { p_page_id: pageId });
   if (publishError || !slug) {
@@ -517,7 +452,7 @@ export async function publishCustomerProfileAndQr(form) {
 
 async function requireSuperAdminClient() {
   if (!isConfigured()) redirect('/?notice=setup');
-  const client = await supabase();
+  const client = await getClient();
   const { data: { user }, error: userError } = await client.auth.getUser();
   if (userError || !user) redirect('/');
 
@@ -599,7 +534,7 @@ export async function adminSetVendorSubscription(form) {
 
 export async function pauseCustomerPage() {
   if (!isConfigured()) redirect('/');
-  const client = await supabase();
+  const client = await getClient();
   const { data: { user }, error: userError } = await client.auth.getUser();
   if (userError || !user) redirect('/');
   const business = await getOwnedBusiness(client);
@@ -613,7 +548,7 @@ export async function createQrCode(form) {
   if (!isConfigured()) redirect('/');
   const name = String(form.get('name') ?? '').trim();
   if (!name || name.length > 80) redirect('/dashboard/qr?error=invalid');
-  const client = await supabase();
+  const client = await getClient();
   const business = await getOwnedBusiness(client);
   const { data: page, error: pageError } = await client.from('customer_pages')
     .select('id,status')
@@ -641,7 +576,7 @@ export async function updateQrCodeStatus(form) {
   const id = String(form.get('id') ?? '');
   const status = String(form.get('status') ?? '');
   if (!['active', 'paused'].includes(status)) redirect('/dashboard/qr?error=update');
-  const client = await supabase();
+  const client = await getClient();
   const business = await getOwnedBusiness(client);
   const { data: updated, error } = await client.from('dynamic_qr_codes')
     .update({ status, updated_at: new Date().toISOString() })

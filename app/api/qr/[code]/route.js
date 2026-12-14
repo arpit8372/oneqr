@@ -1,11 +1,11 @@
 import QRCode from 'qrcode';
-import { isConfigured, supabase } from '../../../../lib/supabase';
+import { isConfigured, getClient } from '../../../../lib/client';
 import { getAppOrigin } from '../../../../lib/app-origin';
 
 export async function GET(request, { params }) {
-  if (!isConfigured()) return new Response('Supabase is not configured.', { status: 503 });
+  if (!isConfigured()) return new Response('MongoDB Atlas is not configured.', { status: 503 });
   const { code } = await params;
-  const client = await supabase();
+  const client = await getClient();
   const { data: { user }, error: userError } = await client.auth.getUser();
   if (userError || !user) return new Response('Sign in required.', { status: 401 });
 

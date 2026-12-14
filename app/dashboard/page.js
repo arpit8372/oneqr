@@ -26,7 +26,7 @@ export default async function Dashboard({ searchParams }) {
   if (pageError) {
     return (
       <section className="panel notice error-notice" role="alert">
-        Dashboard features need the customer-page migration. Please apply the migration in Supabase, then refresh.
+        Could not load customer page data. Check the database connection.
       </section>
     );
   }

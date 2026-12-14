@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { isConfigured, supabase } from '../../../lib/supabase';
+import { applicationClient } from '../../../lib/mongo';
 
 export default async function DynamicQrRedirect({ params }) {
-  if (!isConfigured()) throw new Error('Supabase is not configured for dynamic QR codes.');
+  if (!process.env.MONGODB_URI) throw new Error('MongoDB is not configured for dynamic QR codes.');
   const { code } = await params;
-  const client = await supabase();
+  const client = applicationClient(null);
   const { data: slug, error } = await client.rpc('track_public_qr_scan', { p_code: code });
   if (error) throw new Error('Could not resolve this QR code.');
   if (slug) redirect(`/p/${slug}?qr=${encodeURIComponent(code)}`);

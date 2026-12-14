@@ -1,21 +1,19 @@
 import { redirect } from 'next/navigation';
-import { isConfigured, supabase } from '../lib/supabase';
+import { isConfigured, getClient } from '../lib/client';
 import { authenticate } from './actions';
 import { QrBrandIcon, StarIcon, WhatsAppIcon, LocationIcon } from './components/icons';
 
 const notices = {
-  'check-email': 'Check your inbox for your 6-digit confirmation code.',
-  'confirm-error': 'This confirmation link is invalid or expired.',
   'login-error': 'Could not sign in. Check your email and password.',
   'signup-error': 'Could not create your account. Try again in a moment.',
   invalid: 'Enter a valid email and a password of 8–128 characters.',
-  setup: 'Connect Supabase in .env.local to enable accounts.',
+  setup: 'Connect MongoDB Atlas in .env.local to enable accounts.',
 };
 
 export default async function Home({ searchParams }) {
   const configured = isConfigured();
   if (configured) {
-    const client = await supabase();
+    const client = await getClient();
     const { data: { user } } = await client.auth.getUser();
     if (user) redirect('/dashboard');
   }
@@ -62,7 +60,7 @@ export default async function Home({ searchParams }) {
           </p>
         )}
         {!configured && (
-          <p className="notice error-notice">Connect Supabase to enable sign-in.</p>
+          <p className="notice error-notice">Connect MongoDB Atlas to enable sign-in.</p>
         )}
 
         <form action={authenticate.bind(null, 'login')}>

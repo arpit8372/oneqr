@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { createClient } from '@supabase/supabase-js';
+import { consumeReviewLimit } from '../../../../lib/mongo';
 import {
   containsSensitiveReviewDetails,
   normalizeReviewDraftInput,
@@ -81,9 +81,7 @@ export async function POST(request) {
   if (!input) return jsonResponse({ error: 'invalid_review_details' }, 400);
 
   const openAiKey = process.env.OPENAI_API_KEY?.trim();
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!openAiKey || !supabaseUrl || !supabaseServiceKey) {
+  if (!openAiKey || !process.env.MONGODB_URI) {
     return jsonResponse({ error: 'review_drafts_not_configured' }, 503);
   }
 
@@ -91,23 +89,11 @@ export async function POST(request) {
   if (!clientAddress) return jsonResponse({ error: 'rate_limit_unavailable' }, 503);
 
   const visitorHash = createHmac('sha256', openAiKey).update(clientAddress).digest('hex');
-  const adminClient = createClient(supabaseUrl, supabaseServiceKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
   let allowed;
-  let rateLimitError;
   try {
-    const result = await adminClient.rpc('consume_review_draft_rate_limit', {
-      p_visitor_hash: visitorHash,
-    });
-    allowed = result.data;
-    rateLimitError = result.error;
+    allowed = await consumeReviewLimit(visitorHash);
   } catch (error) {
     console.error('Review draft rate limit request failed:', error);
-    return jsonResponse({ error: 'rate_limit_unavailable' }, 503);
-  }
-  if (rateLimitError) {
-    console.error('Review draft rate limit failed:', rateLimitError);
     return jsonResponse({ error: 'rate_limit_unavailable' }, 503);
   }
   if (allowed !== true) return jsonResponse({ error: 'rate_limited' }, 429);

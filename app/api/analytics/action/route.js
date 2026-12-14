@@ -1,11 +1,11 @@
-import { isConfigured, supabase } from '../../../../lib/supabase';
+import { applicationClient } from '../../../../lib/mongo';
 
 const SLUG_PATTERN = /^[a-z0-9-]{1,100}$/i;
 const QR_CODE_PATTERN = /^[0-9a-f]{32}$/i;
 const LINK_KEY_PATTERN = /^(?:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}|business-(?:website|directions|phone|email))$/i;
 
 export async function POST(request) {
-  if (!isConfigured()) return new Response('Analytics is not configured.', { status: 503 });
+  if (!process.env.MONGODB_URI) return new Response('Analytics is not configured.', { status: 503 });
   if (Number(request.headers.get('content-length') || 0) > 2048) {
     return new Response('Request is too large.', { status: 413 });
   }
@@ -26,7 +26,7 @@ export async function POST(request) {
     return new Response('Invalid analytics event.', { status: 400 });
   }
 
-  const client = await supabase();
+  const client = applicationClient(null);
   const { error } = await client.rpc('track_public_qr_action', {
     p_slug: slug,
     p_qr_code: qrCode,

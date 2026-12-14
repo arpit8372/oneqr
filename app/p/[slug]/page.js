@@ -1,11 +1,11 @@
 import { notFound } from 'next/navigation';
 import CustomerLanding from '../../components/customer-landing';
-import { isConfigured, supabase } from '../../../lib/supabase';
+import { applicationClient } from '../../../lib/mongo';
 
 export default async function PublicCustomerPage({ params, searchParams }) {
-  if (!isConfigured()) throw new Error('Supabase is not configured for public customer pages.');
+  if (!process.env.MONGODB_URI) throw new Error('MongoDB is not configured for public customer pages.');
   const [{ slug }, { qr }] = await Promise.all([params, searchParams]);
-  const client = await supabase();
+  const client = applicationClient(null);
   const { data: page, error } = await client.rpc('get_public_customer_page', { p_slug: slug });
   if (error) throw new Error('Could not load the published customer page.');
   if (!page) notFound();
@@ -30,7 +30,7 @@ export default async function PublicCustomerPage({ params, searchParams }) {
     publicSlug={slug}
     qrCode={typeof qr === 'string' ? qr : undefined}
     reviewAssistantEnabled={Boolean(
-      process.env.OPENAI_API_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY,
+      process.env.OPENAI_API_KEY && process.env.MONGODB_URI,
     )}
   />;
 }

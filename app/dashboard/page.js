@@ -4,8 +4,8 @@ import { getDashboardContext } from '../../lib/dashboard';
 import { PhoenixAvatarIcon } from '../components/icons';
 
 export default async function Dashboard({ searchParams }) {
-  const { page, business, error } = await getDashboardContext();
-  const { error: notice } = await searchParams;
+  const { page, business, approved, error } = await getDashboardContext();
+  const { error: notice, submitted } = await searchParams;
 
   if (error) {
     return (
@@ -17,10 +17,11 @@ export default async function Dashboard({ searchParams }) {
 
   if (!business) redirect('/dashboard/page?setup=1');
 
-  const isPublished = page?.status === 'published';
+  const pending = page?.status === 'pending';
+  const isPublished = approved && page?.status === 'published';
   const nextAction = {
     href: '/dashboard/page',
-    label: isPublished ? 'Edit landing page' : 'Set up your landing page',
+    label: pending ? 'Edit details' : isPublished ? 'Edit landing page' : 'Set up your landing page',
   };
 
   const isCorruptedEmoji =
@@ -52,6 +53,14 @@ export default async function Dashboard({ searchParams }) {
         </div>
       </div>
 
+      {pending && (
+        <section className="approval-copy" role="status">
+          <span className="status-pill approval-pill">QR approval pending</span>
+          <h2>{submitted ? 'Account created successfully' : 'Your details are saved'}</h2>
+          <p>Your business profile is with the superadmin. Your page and QR code will be available here after approval.</p>
+          <a href="/dashboard">Check approval status</a>
+        </section>
+      )}
       {notice === 'business' && (
         <p className="notice error-notice" role="alert">
           Could not save your business. Check the details and try again.
@@ -77,7 +86,7 @@ export default async function Dashboard({ searchParams }) {
               <p className="eyebrow">{business.category || 'Business'}</p>
               <h2>{business.name}</h2>
               <span className={`status-pill status-${isPublished ? 'published' : 'draft'}`}>
-                {isPublished ? '● Published' : '○ Draft'}
+                {pending ? 'Pending approval' : isPublished ? 'Published' : 'Draft'}
               </span>
             </div>
           </div>
@@ -85,14 +94,14 @@ export default async function Dashboard({ searchParams }) {
 
         <section className="panel overview-live-card">
           <div>
-            <p className="eyebrow">{isPublished ? 'Live Status' : 'Quick Start'}</p>
+            <p className="eyebrow">{pending ? 'Next step' : isPublished ? 'Live Status' : 'Quick Start'}</p>
             <h2>
-              {isPublished ? 'Your QR page is live & ready' : 'Publish your customer page'}
+              {pending ? 'Wait for approval' : isPublished ? 'Your QR page is live & ready' : 'Publish your customer page'}
             </h2>
             <p>
-              {isPublished
+              {pending ? 'You can sign in, preview your page and update your submission while you wait.' : isPublished
                 ? 'Customers who scan your code can find your business and contact links.'
-                : 'Configure your WhatsApp, reviews, and links to generate your dynamic QR code.'}
+                : 'Add your business details and submit your page for QR approval.'}
             </p>
           </div>
         </section>

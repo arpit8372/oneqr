@@ -9,10 +9,9 @@ export async function GET(request, { params }) {
   const { data: { user }, error: userError } = await client.auth.getUser();
   if (userError || !user) return new Response('Sign in required.', { status: 401 });
 
-  const { data: qr, error } = await client.from('dynamic_qr_codes')
-    .select('code')
-    .eq('code', code)
-    .maybeSingle();
+  const { data, error } = await client.dashboard('qr');
+  if (!error && !data?.approved) return new Response('QR approval required.', { status: 403 });
+  const qr = data?.codes?.find(item => item.code === code);
   if (error) return new Response('Could not load this QR code.', { status: 500 });
   if (!qr) return new Response('QR code not found.', { status: 404 });
 

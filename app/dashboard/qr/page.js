@@ -4,7 +4,7 @@ import { getAppOrigin } from '../../../lib/app-origin';
 import { createQrCode, updateQrCodeStatus } from '../../actions';
 
 export default async function QrManager({ searchParams }) {
-  const { page, codes, business, error } = await getDashboardContext('qr');
+  const { page, codes, business, approved, error } = await getDashboardContext('qr');
   const { error: errorCode, notice } = await searchParams;
   if (error) return <p className="notice error-notice" role="alert">Could not load QR manager data.</p>;
   if (!business) {
@@ -15,6 +15,18 @@ export default async function QrManager({ searchParams }) {
       </section>
     );
   }
+
+  if (!approved) return (
+    <section className="panel">
+      <h1>QR Codes</h1>
+      <p className="approval-copy" role="status">
+        {page?.status === 'pending'
+          ? 'Your profile is saved. Your QR code will appear here after superadmin approval.'
+          : 'An active plan approved by the superadmin is required for QR codes.'}
+      </p>
+      <Link href="/dashboard/page">View business details</Link>
+    </section>
+  );
 
   const published = page?.status === 'published' && page.hasContent;
   const appOrigin = getAppOrigin();

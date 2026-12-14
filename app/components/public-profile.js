@@ -4,7 +4,6 @@ export default function PublicProfile({ page, slug, qr }) {
   return <CustomerLanding
     businessName={page.businessName}
     businessCategory={page.businessCategory}
-    reviewCity={page.reviewCity}
     reviewServices={page.reviewServices}
     profileEmoji={page.profileEmoji}
     profileImageUrl={page.profileImageUrl}

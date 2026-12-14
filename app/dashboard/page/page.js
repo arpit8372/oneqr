@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import ProfileImageInput from '../../components/profile-image-input';
+import SubmitButton from '../../components/submit-button';
 import { getDashboardContext } from '../../../lib/dashboard';
 import { pauseCustomerPage, publishCustomerProfileAndQr, saveCustomerProfile } from '../../actions';
 import {
@@ -180,14 +181,15 @@ function matchExistingLink(links, platformKey) {
 }
 
 export default async function LandingPageEditor({ searchParams }) {
-  const { page, links, business, error } = await getDashboardContext('editor');
+  const { page, links, business, approved, error } = await getDashboardContext('editor');
   const { error: errorCode, notice: success, setup, detail } = await searchParams;
   const notice = errorCode || success;
   if (error) return <p className="notice error-notice" role="alert">Could not load business data.</p>;
 
   const businessTypeIsPreset = businessCategoryOptions.includes(business?.category);
   const profileEmoji = business?.business_branding?.profile_emoji ?? profileEmojis[0];
-  const isPublished = page?.status === 'published';
+  const pending = page?.status === 'pending';
+  const isPublished = approved && page?.status === 'published';
 
   return (
     <>
@@ -208,7 +210,7 @@ export default async function LandingPageEditor({ searchParams }) {
             </Link>
           )}
           <span className={`status-pill status-${isPublished ? 'published' : 'draft'}`}>
-            {isPublished ? '● Live' : '○ Draft'}
+            {pending ? 'Pending approval' : isPublished ? 'Live' : 'Draft'}
           </span>
         </div>
       </div>
@@ -217,16 +219,17 @@ export default async function LandingPageEditor({ searchParams }) {
         <p className={errorMessages[notice] ? 'notice error-notice' : 'notice'} role={errorMessages[notice] ? 'alert' : 'status'}>
           {detail || errorMessages[notice] ||
             ({
-              saved: 'Changes saved! Remember to click "Publish Page" to make updates live.',
+              saved: 'Draft saved. Submit your changes when ready.',
               published: 'Your customer page is live and dynamic QR code is active!',
             })[notice] ||
             'Action completed.'}
         </p>
       )}
 
-      {setup && (
+      {pending && <p role="status" className="approval-copy">QR approval pending. Save Draft keeps changes private. Submit updates to replace the version awaiting approval.</p>}
+      {setup && !business && (
         <p className="notice">
-          Welcome. Add your business details and choose only the customer actions you want to show.
+          Account created. Add your business details and submit your page for superadmin approval.
         </p>
       )}
 
@@ -385,7 +388,7 @@ export default async function LandingPageEditor({ searchParams }) {
               <input name="review_city" defaultValue={business?.review_city || ''} maxLength={60} placeholder="e.g. Kanpur" />
             </label>
             <label>
-              Review topics (optional)
+              Services for reviews (optional)
               <input name="review_services" defaultValue={business?.review_services || ''} maxLength={250}
                 placeholder="e.g. Local SEO, Google Ads, Website design" />
               <small>List up to 5 services separated by commas, up to 50 characters each.</small>
@@ -572,29 +575,29 @@ export default async function LandingPageEditor({ searchParams }) {
 
         {/* Save Bar */}
         <div className="actions" style={{ marginTop: '14px' }}>
-          <button
-            type="submit"
+          <SubmitButton
+            busyText="Saving…"
             formAction={isPublished ? publishCustomerProfileAndQr : saveCustomerProfile}
             style={{ minWidth: '180px' }}
           >
             {isPublished ? 'Save & Publish Updates' : 'Save Draft'}
-          </button>
+          </SubmitButton>
         </div>
 
         <section className="panel publish-panel" style={{ marginTop: '28px', maxWidth: '860px' }}>
           <div className="section-heading">
             <div>
-              <h2>{isPublished ? 'Customer Page is Live' : 'Publish Customer Page & QR'}</h2>
+              <h2>{isPublished ? 'Customer Page is Live' : pending ? 'QR approval pending' : approved ? 'Publish your page' : 'Submit your business profile'}</h2>
               <p>
                 {isPublished
                   ? 'Your customized customer page is live and dynamic QR code is actively routing customers to it.'
-                  : 'Click Publish to generate and activate the dynamic QR code for this customer.'}
+                  : approved ? 'Publish your customer page and activate your QR code.' : 'Your details will be saved now. The page goes live and the QR code is generated after superadmin approval.'}
               </p>
             </div>
             <div className="actions">
-              <button type="submit" formAction={publishCustomerProfileAndQr} style={{ padding: '12px 24px', fontSize: '1rem' }}>
-                {isPublished ? 'Republish updates' : 'Publish page & create QR'}
-              </button>
+              <SubmitButton busyText={approved ? 'Publishing…' : 'Submitting for approval…'} formAction={publishCustomerProfileAndQr} style={{ padding: '12px 24px', fontSize: '1rem' }}>
+                {isPublished ? 'Republish updates' : pending ? 'Submit updates' : approved ? 'Publish page & create QR' : 'Create & submit for approval'}
+              </SubmitButton>
               {isPublished && (
                 <button type="submit" formAction={pauseCustomerPage} className="secondary">
                   Pause Page

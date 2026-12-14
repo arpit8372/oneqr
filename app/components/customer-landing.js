@@ -193,7 +193,6 @@ function renderPlatformIcon(platform) {
 export default function CustomerLanding({
   businessName = 'Vistara Digital',
   businessCategory = 'Local service',
-  reviewCity,
   reviewServices,
   profileEmoji,
   profileImageUrl,
@@ -646,7 +645,6 @@ export default function CustomerLanding({
         <ReviewAssistant
           businessCategory={businessCategory}
           publicSlug={publicSlug}
-          reviewCity={reviewCity}
           reviewServices={reviewServices}
           reviewUrl={reviewLink.url}
           onClose={() => setShowReviewAssistant(false)}

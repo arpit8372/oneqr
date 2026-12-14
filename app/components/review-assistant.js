@@ -11,22 +11,44 @@ const ratings = [
   { value: 5, label: 'Excellent' },
 ];
 
-export default function ReviewAssistant({ businessCategory, reviewServices, reviewCity, publicSlug, reviewUrl, onClose }) {
-  const reviewAspects = reviewOptions(businessCategory, reviewServices);
-  const [includeCity, setIncludeCity] = useState(false);
+function Choices({ title, options, selected, onChange }) {
+  return (
+    <fieldset className="review-aspects-fieldset">
+      <legend>{title} <span>(choose any)</span></legend>
+      <div className="review-aspect-options">
+        {options.map(label => {
+          const checked = selected.includes(label);
+          return (
+            <button type="button" key={label} aria-pressed={checked}
+              className={checked ? 'review-aspect-option selected' : 'review-aspect-option'}
+              onClick={() => onChange(checked ? selected.filter(item => item !== label) : [...selected, label])}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+export default function ReviewAssistant({ businessCategory, reviewServices, publicSlug, reviewUrl, onClose }) {
+  const options = reviewOptions(businessCategory, reviewServices);
+  const draftRef = useRef(null);
   const [showResult, setShowResult] = useState(false);
   const copyRef = useRef(null);
   const dialogRef = useRef(null);
   const closeRef = useRef(onClose);
   const isGeneratingRef = useRef(false);
   const [rating, setRating] = useState(null);
-  const [aspects, setAspects] = useState([]);
+  const [services, setServices] = useState([]);
+  const [experiences, setExperiences] = useState([]);
   const [details, setDetails] = useState('');
   const [consented, setConsented] = useState(false);
   const [draft, setDraft] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [copying, setCopying] = useState(false);
 
   closeRef.current = onClose;
   isGeneratingRef.current = isGenerating;
@@ -70,21 +92,11 @@ export default function ReviewAssistant({ businessCategory, reviewServices, revi
     if (showResult) copyRef.current?.focus({ preventScroll: true });
   }, [showResult]);
 
-  const toggleAspect = (value) => {
-    setAspects((selected) => (
-      selected.includes(value)
-        ? selected.filter((aspect) => aspect !== value)
-        : [...selected, value]
-    ));
-    setDraft('');
-    setCopied(false);
-  };
-
   const handleGenerate = async (event) => {
     event.preventDefault();
+    if (!canGenerate) return;
     setErrorMessage('');
     setDraft('');
-    setCopied(false);
     setIsGenerating(true);
 
     try {
@@ -94,10 +106,10 @@ export default function ReviewAssistant({ businessCategory, reviewServices, revi
         body: JSON.stringify({
           consented,
           rating,
-          aspects,
+          services,
+          experiences,
           details,
           slug: publicSlug,
-          includeCity,
         }),
       });
       const result = await response.json();
@@ -129,18 +141,24 @@ export default function ReviewAssistant({ businessCategory, reviewServices, revi
   };
 
   const copyDraft = async () => {
+    if (!draft.trim() || copying) return;
+    setCopying(true);
+    setErrorMessage('');
     try {
       await navigator.clipboard.writeText(draft);
-      setCopied(true);
-      setErrorMessage('');
-    } catch (error) {
-      console.error('Review draft copy failed:', error);
-      setErrorMessage('Copy was blocked. Select the draft text and copy it manually.');
+    } catch {
+      setCopying(false);
+      draftRef.current?.select();
+      setErrorMessage('Copy was blocked. Copy the selected text manually, then open Google Reviews.');
+      return;
     }
+    setCopying(false);
+    window.location.assign(reviewUrl);
   };
 
   const canGenerate = rating !== null
-    && (aspects.length > 0 || details.trim().length >= 10)
+    && services.length > 0
+    && (experiences.length > 0 || details.trim().length >= 10)
     && consented
     && !isGenerating;
 
@@ -178,32 +196,25 @@ export default function ReviewAssistant({ businessCategory, reviewServices, revi
         {showResult ? (
           <div className="review-draft-result">
             <div className="review-draft-actions">
-              <button ref={copyRef} disabled={!draft.trim()} type="button" className="review-generate-button" onClick={copyDraft}>
-                {copied ? 'Copied' : 'Copy review'}
+              <button ref={copyRef} disabled={copying || !draft.trim()} type="button" className="review-generate-button" onClick={copyDraft}>
+                {copying ? 'Copying?' : 'Copy & open Google Reviews'}
               </button>
-              <a
-                className="review-google-link"
-                href={reviewUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={onClose}
-              >
-                Open Google Reviews
-              </a>
+              {errorMessage && <a className="review-google-link" href={reviewUrl}>Open Google Reviews</a>}
             </div>
             {errorMessage && <p className="review-assistant-error" role="alert">{errorMessage}</p>}
             <label htmlFor="review-draft-text">Your editable draft</label>
             <textarea
+              ref={draftRef}
+              readOnly={copying}
               id="review-draft-text"
               value={draft}
               onChange={(event) => {
                 setDraft(event.target.value);
-                setCopied(false);
               }}
               maxLength={1200}
               rows={5}
             />
-            <p id="draft-note" className="review-assistant-note">Review the text, edit anything that does not match your experience, then paste and submit it yourself on Google.</p>
+            <p id="draft-note" className="review-assistant-note">Edit your draft before copying. Google Reviews will open so you can paste and post it yourself.</p>
             <button
               type="button"
               className="secondary"
@@ -218,12 +229,16 @@ export default function ReviewAssistant({ businessCategory, reviewServices, revi
         ) : (
           <>
             <p id="review-assistant-description" className="review-assistant-intro">
-              Pick only the services or details you experienced. The draft will reflect your rating, including things that could be better.
+              Choose what you used, then tell us how it went. You can share both good and bad experiences.
             </p>
 
             <form onSubmit={handleGenerate}>
+              <Choices title="1. Which services did you use?" options={options.services}
+                selected={services} onChange={setServices} />
+              <Choices title="2. How did it go?" options={options.experiences}
+                selected={experiences} onChange={setExperiences} />
               <fieldset className="review-rating-fieldset">
-                <legend>How was your experience?</legend>
+                <legend>3. Overall rating</legend>
                 <div className="review-rating-options">
                   {ratings.map((option) => (
                     <button
@@ -234,7 +249,6 @@ export default function ReviewAssistant({ businessCategory, reviewServices, revi
                       onClick={() => {
                         setRating(option.value);
                         setDraft('');
-                        setCopied(false);
                       }}
                     >
                       <span>{option.value} ★</span>
@@ -244,38 +258,13 @@ export default function ReviewAssistant({ businessCategory, reviewServices, revi
                 </div>
               </fieldset>
 
-              <fieldset className="review-aspects-fieldset">
-                <legend>What did you experience? <span>(choose any)</span></legend>
-                <div className="review-aspect-options">
-                  {reviewAspects.map((option) => (
-                    <button
-                      type="button"
-                      className={`review-aspect-option${aspects.includes(option.value) ? ' selected' : ''}`}
-                      key={option.value}
-                      aria-pressed={aspects.includes(option.value)}
-                      onClick={() => toggleAspect(option.value)}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-
-              {reviewCity && (
-                <label className="review-consent">
-                  <input type="checkbox" checked={includeCity} onChange={event => setIncludeCity(event.target.checked)} />
-                  <span>Mention {reviewCity} in my draft. This location matches my experience.</span>
-                </label>
-              )}
-
               <label className="review-details-label">
-                Add a real detail <span>(optional)</span>
+                Add a real detail <span>{experiences.length ? '(optional)' : '(10+ characters if no experience selected)'}</span>
                 <textarea
                   value={details}
                   onChange={(event) => {
                     setDetails(event.target.value);
                     setDraft('');
-                    setCopied(false);
                   }}
                   maxLength={600}
                   rows={3}
@@ -291,7 +280,7 @@ export default function ReviewAssistant({ businessCategory, reviewServices, revi
                   onChange={(event) => setConsented(event.target.checked)}
                 />
                 <span>
-                  Send my rating, selections, notes, business category and any city I selected to OpenAI. I will leave out personal and payment details. OneQR stores a draft fingerprint to avoid repeats and a temporary IP hash for rate limits. OpenAI&apos;s API terms apply.
+                  Send my selected services, experience, rating, notes and the business category and city to OpenAI. I will leave out personal and payment details. OneQR stores a draft fingerprint to avoid repeats and a temporary IP hash for rate limits. OpenAI&apos;s API terms apply.
                 </span>
               </label>
 

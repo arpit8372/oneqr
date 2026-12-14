@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { requireDashboardUser } from '../../../lib/dashboard';
 import { adminSetVendorSubscription, adminUpdateVendor } from '../../actions';
+import SubmitButton from '../../components/submit-button';
 
 function displayDate(value) {
   if (!value) return '—';
@@ -43,6 +44,7 @@ export default async function SuperadminPage({ searchParams }) {
   const selectedVendor = rows.find((vendor) => vendor.tenantId === selectedVendorId);
   const now = Date.now();
   const vendor = selectedVendor;
+  const pending = vendor?.pageStatus === 'pending';
   const currentPlanStatus = vendor ? subscriptionLabel(vendor, now) : '';
   const ownerEmail = vendor?.ownerEmail || 'Owner email unavailable';
   const detailsFormId = vendor ? `vendor-details-${vendor.tenantId}` : '';
@@ -58,6 +60,7 @@ export default async function SuperadminPage({ searchParams }) {
       </div>
 
       {notice === 'saved' && <p className="notice" role="status">Vendor details updated.</p>}
+      {notice === 'approved' && <p className="notice" role="status">Approved. The customer page is live and the QR code is ready.</p>}
       {notice === 'subscription' && <p className="notice" role="status">Subscription plan updated.</p>}
       {error && (
         <p className="notice error-notice" role="alert">
@@ -110,13 +113,16 @@ export default async function SuperadminPage({ searchParams }) {
                 const name = vendor.businessName || vendor.tenantName;
                 return (
                   <article className="panel admin-vendor-row" key={vendor.tenantId}>
-                    <h2>{name}</h2>
+                    <div>
+                      <h2>{name}</h2>
+                      {vendor.pageStatus === 'pending' && <span className="status-pill approval-pill">QR approval pending</span>}
+                    </div>
                     <Link
                       className="button-link"
                       href={`/dashboard/admin?vendor=${encodeURIComponent(vendor.tenantId)}`}
                       aria-label={`View details for ${name}`}
                     >
-                      Details
+                      {vendor.pageStatus === 'pending' ? 'Review request' : 'Details'}
                     </Link>
                   </article>
                 );
@@ -197,7 +203,7 @@ export default async function SuperadminPage({ searchParams }) {
                         <input name="review_city" defaultValue={vendor.reviewCity || ''} maxLength={60} />
                       </label>
                       <label>
-                        Review topics (comma-separated)
+                        Services for reviews (comma-separated)
                         <input name="review_services" defaultValue={vendor.reviewServices || ''} maxLength={250} />
                       </label>
                       <label>
@@ -279,7 +285,20 @@ export default async function SuperadminPage({ searchParams }) {
                 )}
 
                 <section>
-                  <h3>Subscription</h3>
+                  <h3>{pending ? 'QR approval' : 'Subscription'}</h3>
+                  {pending && (
+                    <div className="approval-copy">
+                      <strong>{vendor.submission.businessName}</strong>
+                      <p>Approving starts the selected plan, publishes the submitted page and enables the QR code. Later draft edits stay private.</p>
+                      <details>
+                        <summary>Review submitted details</summary>
+                        {Object.entries(vendor.submission).filter(([key, value]) => key !== 'links' && value).map(([key, value]) => (
+                          <p key={key}><b>{key.replace(/([A-Z])/g, ' $1')}</b> {String(value)}</p>
+                        ))}
+                        {vendor.submission.links.map(link => <p key={link.id}><b>{link.label}</b> {link.url}</p>)}
+                      </details>
+                    </div>
+                  )}
                   <p className="admin-vendor-meta">
                     {vendor.planName || 'No plan assigned'} · {vendor.planMonths || 0} months
                     <br />
@@ -295,18 +314,25 @@ export default async function SuperadminPage({ searchParams }) {
                       Duration (months)
                       <input name="months" type="number" min="1" max="120" defaultValue={vendor.planMonths || 1} required />
                     </label>
-                    <label>
-                      Plan status
-                      <select name="status" defaultValue={vendor.subscriptionStatus === 'paused' ? 'paused' : 'active'}>
-                        <option value="active">Active</option>
-                        <option value="paused">Paused</option>
-                      </select>
-                    </label>
-                    <button type="submit">
-                      {vendor.subscriptionStatus === 'paused' || vendor.subscriptionStatus === 'unassigned'
-                        ? 'Save plan'
-                        : 'Update plan'}
-                    </button>
+                    {pending ? (
+                      <>
+                        <input type="hidden" name="status" value="active" />
+                        <input type="hidden" name="approve" value="yes" />
+                        <input type="hidden" name="submission_id" value={vendor.submissionId} />
+                        <SubmitButton busyText="Approving…">Approve &amp; generate QR</SubmitButton>
+                      </>
+                    ) : (
+                      <>
+                        <label>
+                          Plan status
+                          <select name="status" defaultValue={vendor.subscriptionStatus === 'paused' ? 'paused' : 'active'}>
+                            <option value="active">Active</option>
+                            <option value="paused">Paused</option>
+                          </select>
+                        </label>
+                        <button type="submit">{vendor.subscriptionStatus === 'unassigned' ? 'Activate plan & allow QR creation' : 'Update plan'}</button>
+                      </>
+                    )}
                   </form>
 
                   <h3 className="admin-section-heading">Vendor QR codes</h3>

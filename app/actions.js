@@ -158,12 +158,13 @@ export async function authenticate(intent, form) {
   const email = String(form.get('email') ?? '').trim();
   const password = String(form.get('password') ?? '');
   const signup = intent === 'signup';
-  if (!email || password.length < 8 || password.length > 128) redirect('/?notice=invalid');
+  if (!email || password.length < 8 || password.length > 128) redirect(signup ? '/?mode=signup&notice=invalid' : '/?notice=invalid');
+  if (signup && password !== form.get('confirm_password')) redirect('/?mode=signup&notice=mismatch');
 
   const client = await getClient();
   const { error } = await client.auth.authenticate(intent, email, password);
-  if (error) redirect(signup ? '/?notice=signup-error' : '/?notice=login-error');
-  redirect('/dashboard');
+  if (error) redirect(signup ? '/?mode=signup&notice=signup-error' : '/?notice=login-error');
+  redirect(signup ? '/dashboard/page?setup=1' : '/dashboard');
 }
 
 export async function signOut() {
@@ -417,41 +418,11 @@ export async function saveCustomerProfile(form) {
 export async function publishCustomerProfileAndQr(form) {
   if (!isConfigured()) redirect('/');
   const client = await getClient();
-  const { business, pageId } = await saveCustomerProfileData(client, form);
-  const { data: slug, error: publishError } = await client.rpc('publish_customer_page', { p_page_id: pageId });
-  if (publishError || !slug) {
-    console.error('publish_customer_page error:', publishError || 'No published page slug was returned.');
-    const errorCode = /subscription/i.test(publishError?.message || '') ? 'subscription' : 'publish';
-    redirect(`/dashboard/page?error=${errorCode}`);
-  }
-
-  const { data: codes, error: qrLoadError } = await client.from('dynamic_qr_codes')
-    .select('id')
-    .eq('business_id', business.id)
-    .eq('page_id', pageId)
-    .eq('status', 'active')
-    .order('created_at')
-    .limit(1);
-
-  if (qrLoadError) {
-    console.error('dynamic_qr_codes load error:', qrLoadError);
-    redirect(`/dashboard/page?error=qr&detail=${encodeURIComponent(qrLoadError.message)}`);
-  }
-
-  if (!codes?.length) {
-    const { data: qr, error: qrError } = await client.from('dynamic_qr_codes').insert({
-      business_id: business.id,
-      page_id: pageId,
-      name: `${business.name} Main QR`,
-    }).select('id,code').single();
-    if (qrError || !qr?.code) {
-      const errorMessage = qrError?.message || 'QR code was not returned after insert.';
-      console.error('dynamic_qr_codes insert error:', qrError || errorMessage);
-      redirect(`/dashboard/page?error=qr&detail=${encodeURIComponent(errorMessage)}`);
-    }
-  }
-
+  const { pageId } = await saveCustomerProfileData(client, form);
+  const { data: status, error } = await client.rpc('submit_customer_page', { p_page_id: pageId });
+  if (error) redirect('/dashboard/page?error=publish');
   revalidatePath('/dashboard', 'layout');
+  if (status === 'pending') redirect('/dashboard?submitted=1');
   redirect('/dashboard/page?notice=published');
 }
 
@@ -527,7 +498,9 @@ export async function adminSetVendorSubscription(form) {
     redirect(`/dashboard/admin?${vendorQuery}&error=subscription`);
   }
 
-  const { error } = await client.rpc('admin_set_vendor_subscription', {
+  const { data: result, error } = await client.rpc('admin_set_vendor_subscription', {
+    p_approve: form.get('approve') === 'yes',
+    p_submission_id: String(form.get('submission_id') || ''),
     p_tenant_id: tenantId,
     p_plan_name: String(form.get('plan_name') ?? '').trim(),
     p_months: months,
@@ -538,7 +511,7 @@ export async function adminSetVendorSubscription(form) {
     redirect(`/dashboard/admin?${vendorQuery}&error=subscription&detail=${encodeURIComponent(error.message)}`);
   }
   revalidatePath('/dashboard', 'layout');
-  redirect(`/dashboard/admin?${vendorQuery}&notice=subscription`);
+  redirect(`/dashboard/admin?${vendorQuery}&notice=${result === 'approved' ? 'approved' : 'subscription'}`);
 }
 
 export async function pauseCustomerPage() {

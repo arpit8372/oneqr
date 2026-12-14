@@ -15,6 +15,10 @@ Run npm test for tests. The optional MONGODB_TEST_URI setting enables integratio
 
 ## AI-assisted Google review drafts
 
+In Page Editor, choose a business category and optionally enter a city and up to five comma-separated services. Publish the page to update the customer form. Customers choose the services they actually experienced and can opt in to mentioning the city.
+
+Draft generation checks the active published page and uses its category and selected services. MongoDB stores a per-business hash of the normalized draft in `review_fingerprints`. Case, spacing and punctuation changes count as repeats. If three attempts produce no new wording, the form asks for another detail. This covers drafts generated since the feature was enabled, excluding subsequent customer edits.
+
 Review drafts use MongoDB rate limits and these server-only settings.
 
 - `OPENAI_API_KEY` — OpenAI project API key.

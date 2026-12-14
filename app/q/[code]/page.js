@@ -1,14 +1,20 @@
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
-import { applicationClient } from '../../../lib/mongo';
+import { after } from 'next/server';
+import PublicProfile from '../../components/public-profile';
+import { applicationClient, database } from '../../../lib/mongo';
 
-export default async function DynamicQrRedirect({ params }) {
+export default async function QrLanding({ params }) {
   if (!process.env.MONGODB_URI) throw new Error('MongoDB is not configured for dynamic QR codes.');
   const { code } = await params;
   const client = applicationClient(null);
-  const { data: slug, error } = await client.rpc('track_public_qr_scan', { p_code: code });
+  const { data: landing, error } = await client.rpc('get_qr_landing', { p_code: code });
   if (error) throw new Error('Could not resolve this QR code.');
-  if (slug) redirect(`/p/${slug}?qr=${encodeURIComponent(code)}`);
+  if (landing) {
+    after(async () => {
+      await (await database()).collection('events').insertOne(landing.event);
+    });
+    return <PublicProfile page={landing.content} slug={landing.slug} qr={code} />;
+  }
 
   return <main className="unavailable-page">
     <section className="panel">

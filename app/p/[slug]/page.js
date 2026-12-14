@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import CustomerLanding from '../../components/customer-landing';
+import PublicProfile from '../../components/public-profile';
 import { applicationClient } from '../../../lib/mongo';
 
 export default async function PublicCustomerPage({ params, searchParams }) {
@@ -10,27 +10,5 @@ export default async function PublicCustomerPage({ params, searchParams }) {
   if (error) throw new Error('Could not load the published customer page.');
   if (!page) notFound();
 
-  return <CustomerLanding
-    businessName={page.businessName}
-    businessCategory={page.businessCategory}
-    profileEmoji={page.profileEmoji}
-    profileImageUrl={page.profileImageUrl}
-    primaryColor={page.primaryColor}
-    headline={page.headline}
-    description={page.description}
-    phone={page.phone}
-    email={page.email}
-    websiteUrl={page.websiteUrl}
-    locationText={page.locationText}
-    locationUrl={page.locationUrl}
-    offerText={page.offerText}
-    wifiSsid={page.wifiSsid}
-    wifiPassword={page.wifiPassword}
-    links={page.links}
-    publicSlug={slug}
-    qrCode={typeof qr === 'string' ? qr : undefined}
-    reviewAssistantEnabled={Boolean(
-      process.env.OPENAI_API_KEY && process.env.MONGODB_URI,
-    )}
-  />;
+  return <PublicProfile page={page} slug={slug} qr={qr} />;
 }

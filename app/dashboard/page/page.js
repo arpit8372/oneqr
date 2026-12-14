@@ -26,6 +26,7 @@ const businessCategoryOptions = [
   'Salon, Spa & Beauty',
   'Retail & Store',
   'Gym & Fitness',
+  'Digital Marketing Agency',
   'IT, Tech & Agency',
   'Real Estate & Builders',
   'Professional Services',
@@ -379,6 +380,16 @@ export default async function LandingPageEditor({ searchParams }) {
               />
             </label>
 
+            <label>
+              City for reviews (optional)
+              <input name="review_city" defaultValue={business?.review_city || ''} maxLength={60} placeholder="e.g. Kanpur" />
+            </label>
+            <label>
+              Review topics (optional)
+              <input name="review_services" defaultValue={business?.review_services || ''} maxLength={250}
+                placeholder="e.g. Local SEO, Google Ads, Website design" />
+              <small>List up to 5 services separated by commas, up to 50 characters each.</small>
+            </label>
             <label>
               Location / City name
               <input

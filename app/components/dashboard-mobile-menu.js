@@ -47,10 +47,10 @@ export default function DashboardMobileMenu({ isSuperAdmin }) {
         aria-label="Mobile business dashboard"
         hidden={!isOpen}
       >
-        <Link href="/dashboard" onClick={closeMenu}>Overview</Link>
-        <Link href="/dashboard/page" onClick={closeMenu}>Page Editor</Link>
-        <Link href="/dashboard/qr" onClick={closeMenu}>QR Codes</Link>
-        <Link href="/dashboard/analytics" onClick={closeMenu}>Analytics</Link>
+        <Link prefetch={true} href="/dashboard" onClick={closeMenu}>Overview</Link>
+        <Link prefetch={true} href="/dashboard/page" onClick={closeMenu}>Page Editor</Link>
+        <Link prefetch={true} href="/dashboard/qr" onClick={closeMenu}>QR Codes</Link>
+        <Link prefetch={true} href="/dashboard/analytics" onClick={closeMenu}>Analytics</Link>
         {isSuperAdmin && <Link href="/dashboard/admin" onClick={closeMenu}>Superadmin</Link>}
       </nav>
     </div>

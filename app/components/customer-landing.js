@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import QRCode from 'qrcode';
+
 import { getNativeSocialLaunch } from '../../lib/social-app-links';
 import ReviewAssistant from './review-assistant';
 import {
@@ -192,7 +192,9 @@ function renderPlatformIcon(platform) {
 
 export default function CustomerLanding({
   businessName = 'Vistara Digital',
-  businessCategory = 'Digital Growth Agency',
+  businessCategory = 'Local service',
+  reviewCity,
+  reviewServices,
   profileEmoji,
   profileImageUrl,
   primaryColor = '#1e3a68',
@@ -231,11 +233,11 @@ export default function CustomerLanding({
       ? `WIFI:T:WPA;S:${escapeWifiValue(wifiSsid)};P:${escapeWifiValue(wifiPassword)};;`
       : `WIFI:T:nopass;S:${escapeWifiValue(wifiSsid)};;`;
 
-    QRCode.toDataURL(wifiPayload, {
+    import('qrcode').then(({ default: QRCode }) => QRCode.toDataURL(wifiPayload, {
       width: 220,
       margin: 2,
       color: { dark: '#111827', light: '#ffffff' },
-    }).then((dataUrl) => {
+    })).then((dataUrl) => {
       if (!cancelled) setWifiQrDataUrl(dataUrl);
     }).catch((error) => {
       console.error('Guest Wi-Fi QR generation failed:', error);
@@ -478,7 +480,8 @@ export default function CustomerLanding({
                   alt={`${businessName} profile`}
                   width={68}
                   height={68}
-                  sizes="68px"
+                  loading="eager"
+                  unoptimized
                   fetchPriority="high"
                 />
               ) : isCorruptedEmoji ? (
@@ -642,6 +645,9 @@ export default function CustomerLanding({
       {showReviewAssistant && reviewLink && (
         <ReviewAssistant
           businessCategory={businessCategory}
+          publicSlug={publicSlug}
+          reviewCity={reviewCity}
+          reviewServices={reviewServices}
           reviewUrl={reviewLink.url}
           onClose={() => setShowReviewAssistant(false)}
         />

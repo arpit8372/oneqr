@@ -1,5 +1,6 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { isConfigured, getClient } from '../lib/client';
 
@@ -313,6 +314,8 @@ async function saveCustomerProfileData(client, form) {
     p_phone: phone || null,
     p_email: email || null,
     p_website_url: websiteUrl || null,
+    p_review_city: String(form.get('review_city') || '').trim().slice(0, 60),
+    p_review_services: String(form.get('review_services') || '').trim().slice(0, 250),
     p_location_text: locationText || null,
     p_location_url: locationUrl || null,
   };
@@ -407,6 +410,7 @@ export async function saveCustomerProfile(form) {
   if (!isConfigured()) redirect('/');
   const client = await getClient();
   await saveCustomerProfileData(client, form);
+  revalidatePath('/dashboard', 'layout');
   redirect('/dashboard/page?notice=saved');
 }
 
@@ -447,6 +451,7 @@ export async function publishCustomerProfileAndQr(form) {
     }
   }
 
+  revalidatePath('/dashboard', 'layout');
   redirect('/dashboard/page?notice=published');
 }
 
@@ -493,6 +498,8 @@ export async function adminUpdateVendor(form) {
     p_email: text('email'),
     p_website_url: text('website_url'),
     p_review_url: text('review_url'),
+    p_review_city: text('review_city').slice(0, 60),
+    p_review_services: text('review_services').slice(0, 250),
     p_location_text: text('location_text'),
     p_location_url: text('location_url'),
     p_headline: text('headline'),
@@ -506,6 +513,7 @@ export async function adminUpdateVendor(form) {
     console.error('adminUpdateVendor error:', error);
     redirect(`/dashboard/admin?${vendorQuery}&error=save&detail=${encodeURIComponent(error.message)}`);
   }
+  revalidatePath('/dashboard', 'layout');
   redirect(`/dashboard/admin?${vendorQuery}&notice=saved`);
 }
 
@@ -529,6 +537,7 @@ export async function adminSetVendorSubscription(form) {
     console.error('adminSetVendorSubscription error:', error);
     redirect(`/dashboard/admin?${vendorQuery}&error=subscription&detail=${encodeURIComponent(error.message)}`);
   }
+  revalidatePath('/dashboard', 'layout');
   redirect(`/dashboard/admin?${vendorQuery}&notice=subscription`);
 }
 
@@ -541,6 +550,7 @@ export async function pauseCustomerPage() {
   const { error } = await client.from('customer_pages')
     .update({ status: 'paused', updated_at: new Date().toISOString() })
     .eq('business_id', business.id);
+  revalidatePath('/dashboard', 'layout');
   redirect(error ? '/dashboard/page?error=save' : '/dashboard/page?notice=paused');
 }
 
@@ -568,6 +578,7 @@ export async function createQrCode(form) {
     console.error('createQrCode insert error:', error || 'QR code was not returned after insert.');
     redirect('/dashboard/qr?error=create');
   }
+  revalidatePath('/dashboard', 'layout');
   redirect('/dashboard/qr?notice=created');
 }
 
@@ -588,6 +599,7 @@ export async function updateQrCodeStatus(form) {
     console.error('updateQrCodeStatus error:', error || 'QR code not found for this business.');
     redirect('/dashboard/qr?error=update');
   }
+  revalidatePath('/dashboard', 'layout');
   redirect('/dashboard/qr?notice=updated');
 }
 

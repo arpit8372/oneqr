@@ -1,5 +1,6 @@
 'use client';
 
+import { reviewOptions } from '../../lib/review-options';
 import { useEffect, useRef, useState } from 'react';
 
 const ratings = [
@@ -10,18 +11,9 @@ const ratings = [
   { value: 5, label: 'Excellent' },
 ];
 
-const reviewAspects = [
-  { value: 'staff', label: 'Staff' },
-  { value: 'service', label: 'Service' },
-  { value: 'quality', label: 'Product or work quality' },
-  { value: 'value', label: 'Value for money' },
-  { value: 'cleanliness', label: 'Cleanliness' },
-  { value: 'atmosphere', label: 'Atmosphere' },
-  { value: 'wait_time', label: 'Wait time' },
-  { value: 'issue_resolution', label: 'How an issue was handled' },
-];
-
-export default function ReviewAssistant({ businessCategory, reviewUrl, onClose }) {
+export default function ReviewAssistant({ businessCategory, reviewServices, reviewCity, publicSlug, reviewUrl, onClose }) {
+  const reviewAspects = reviewOptions(businessCategory, reviewServices);
+  const [includeCity, setIncludeCity] = useState(false);
   const [showResult, setShowResult] = useState(false);
   const copyRef = useRef(null);
   const dialogRef = useRef(null);
@@ -104,12 +96,15 @@ export default function ReviewAssistant({ businessCategory, reviewUrl, onClose }
           rating,
           aspects,
           details,
-          businessCategory,
+          slug: publicSlug,
+          includeCity,
         }),
       });
       const result = await response.json();
       if (!response.ok) {
-        if (response.status === 429) {
+        if (response.status === 409) {
+          setErrorMessage('Please add another detail about your experience so we can write a different draft.');
+        } else if (response.status === 429) {
           setErrorMessage('You have reached the draft limit. Please wait a few minutes or write directly on Google.');
         } else if (result?.error === 'remove_personal_details') {
           setErrorMessage('Remove any phone numbers, email addresses, or API keys before generating a draft.');
@@ -223,7 +218,7 @@ export default function ReviewAssistant({ businessCategory, reviewUrl, onClose }
         ) : (
           <>
             <p id="review-assistant-description" className="review-assistant-intro">
-              Pick what genuinely describes your visit. The draft will reflect your rating, including things that could be better.
+              Pick only the services or details you experienced. The draft will reflect your rating, including things that could be better.
             </p>
 
             <form onSubmit={handleGenerate}>
@@ -250,7 +245,7 @@ export default function ReviewAssistant({ businessCategory, reviewUrl, onClose }
               </fieldset>
 
               <fieldset className="review-aspects-fieldset">
-                <legend>What mattered during your visit? <span>(choose any)</span></legend>
+                <legend>What did you experience? <span>(choose any)</span></legend>
                 <div className="review-aspect-options">
                   {reviewAspects.map((option) => (
                     <button
@@ -265,6 +260,13 @@ export default function ReviewAssistant({ businessCategory, reviewUrl, onClose }
                   ))}
                 </div>
               </fieldset>
+
+              {reviewCity && (
+                <label className="review-consent">
+                  <input type="checkbox" checked={includeCity} onChange={event => setIncludeCity(event.target.checked)} />
+                  <span>Mention {reviewCity} in my draft. This location matches my experience.</span>
+                </label>
+              )}
 
               <label className="review-details-label">
                 Add a real detail <span>(optional)</span>
@@ -289,7 +291,7 @@ export default function ReviewAssistant({ businessCategory, reviewUrl, onClose }
                   onChange={(event) => setConsented(event.target.checked)}
                 />
                 <span>
-                  Send my rating, selected points, and notes to OpenAI to create this draft. I will not include personal or payment details. OneQR does not save my notes; a one-way IP hash is used for rate limiting and expired entries are purged on later requests. OpenAI&apos;s API processing terms apply.
+                  Send my rating, selections, notes, business category and any city I selected to OpenAI. I will leave out personal and payment details. OneQR stores a draft fingerprint to avoid repeats and a temporary IP hash for rate limits. OpenAI&apos;s API terms apply.
                 </span>
               </label>
 

@@ -5,6 +5,6 @@ export async function GET(request, { params }) {
   const image = await (await database()).collection('images').findOne({ _id: id });
   if (!image) return new Response(null, { status: 404 });
   return new Response(new Uint8Array(image.bytes.buffer), {
-    headers: { 'Content-Type': image.mime, 'X-Content-Type-Options': 'nosniff' },
+    headers: { 'Cache-Control': 'public, max-age=31536000, immutable', 'Content-Type': image.mime, 'X-Content-Type-Options': 'nosniff' },
   });
 }

@@ -19,10 +19,10 @@ export default async function DashboardLayout({ children }) {
           </Link>
         </div>
         <nav className="dashboard-nav" aria-label="Business dashboard">
-          <Link href="/dashboard">Overview</Link>
-          <Link href="/dashboard/page">Page Editor</Link>
-          <Link href="/dashboard/qr">QR Codes</Link>
-          <Link href="/dashboard/analytics">Analytics</Link>
+          <Link prefetch={true} href="/dashboard">Overview</Link>
+          <Link prefetch={true} href="/dashboard/page">Page Editor</Link>
+          <Link prefetch={true} href="/dashboard/qr">QR Codes</Link>
+          <Link prefetch={true} href="/dashboard/analytics">Analytics</Link>
           {isSuperAdmin && <Link href="/dashboard/admin">Superadmin</Link>}
         </nav>
         <form action={signOut} style={{ margin: 0 }}>

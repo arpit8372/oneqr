@@ -193,6 +193,14 @@ export default async function SuperadminPage({ searchParams }) {
                         <input name="review_url" type="url" defaultValue={vendor.reviewUrl || ''} maxLength={2048} />
                       </label>
                       <label>
+                        City for reviews
+                        <input name="review_city" defaultValue={vendor.reviewCity || ''} maxLength={60} />
+                      </label>
+                      <label>
+                        Review topics (comma-separated)
+                        <input name="review_services" defaultValue={vendor.reviewServices || ''} maxLength={250} />
+                      </label>
+                      <label>
                         Location
                         <input name="location_text" defaultValue={vendor.locationText || ''} maxLength={120} />
                       </label>

@@ -46,7 +46,7 @@ export default async function Dashboard({ searchParams }) {
               View Live Page ↗
             </Link>
           )}
-          <Link className="button-link" href={nextAction.href}>
+          <Link prefetch={true} className="button-link" href={nextAction.href}>
             {nextAction.label}
           </Link>
         </div>

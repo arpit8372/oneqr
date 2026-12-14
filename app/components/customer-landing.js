@@ -297,8 +297,8 @@ export default function CustomerLanding({
 
   const handleShare = async () => {
     const shareData = {
-      title: businessName || headline || 'OneQR Business',
-      text: description || headline || 'Visit our business profile on OneQR',
+      title: businessName || headline || 'Single QR Business',
+      text: description || headline || 'Visit our business profile on Single QR',
       url: typeof window !== 'undefined' ? window.location.href : '',
     };
 
@@ -637,7 +637,7 @@ export default function CustomerLanding({
         <footer className="v-footer">
           <Link href="/" className="v-powered-link">
             <span>Powered by</span>
-            <strong>OneQR</strong>
+            <strong>Single QR</strong>
           </Link>
         </footer>
       </div>

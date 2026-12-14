@@ -4,6 +4,11 @@ import { signOut } from '../actions';
 import DashboardMobileMenu from '../components/dashboard-mobile-menu';
 import { QrBrandIcon } from '../components/icons';
 
+export const metadata = {
+  title: 'Vendor dashboard',
+  robots: { index: false, follow: false },
+};
+
 export default async function DashboardLayout({ children }) {
   const client = await requireDashboardUser();
   const { data: isSuperAdmin, error } = await client.rpc('is_super_admin');
@@ -15,7 +20,7 @@ export default async function DashboardLayout({ children }) {
           <DashboardMobileMenu isSuperAdmin={Boolean(isSuperAdmin)} />
           <Link className="wordmark" href="/dashboard" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
             <QrBrandIcon size={26} />
-            <span>OneQR</span>
+            <span>Single QR</span>
           </Link>
         </div>
         <nav className="dashboard-nav" aria-label="Business dashboard">

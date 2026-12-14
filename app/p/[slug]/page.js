@@ -2,6 +2,11 @@ import { notFound } from 'next/navigation';
 import PublicProfile from '../../components/public-profile';
 import { applicationClient } from '../../../lib/mongo';
 
+export const metadata = {
+  title: 'Business profile',
+  robots: { index: false, follow: false },
+};
+
 export default async function PublicCustomerPage({ params, searchParams }) {
   if (!process.env.MONGODB_URI) throw new Error('MongoDB is not configured for public customer pages.');
   const [{ slug }, { qr }] = await Promise.all([params, searchParams]);

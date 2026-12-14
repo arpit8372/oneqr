@@ -3,6 +3,11 @@ import { after } from 'next/server';
 import PublicProfile from '../../components/public-profile';
 import { applicationClient, database } from '../../../lib/mongo';
 
+export const metadata = {
+  title: 'Business profile',
+  robots: { index: false, follow: false },
+};
+
 export default async function QrLanding({ params }) {
   if (!process.env.MONGODB_URI) throw new Error('MongoDB is not configured for dynamic QR codes.');
   const { code } = await params;
@@ -18,10 +23,10 @@ export default async function QrLanding({ params }) {
 
   return <main className="unavailable-page">
     <section className="panel">
-      <p className="wordmark">OneQR</p>
+      <p className="wordmark">Single QR</p>
       <h1>This QR code is unavailable</h1>
       <p>The page may be paused, unpublished, or have an inactive subscription. Please contact the business for help.</p>
-      <Link href="/">Go to OneQR</Link>
+      <Link href="/">Go to Single QR</Link>
     </section>
   </main>;
 }

@@ -1,6 +1,6 @@
-# OneQR
+# Single QR
 
-OneQR runs on Next.js and MongoDB Atlas.
+Single QR runs on Next.js and MongoDB Atlas.
 
 ## Run locally
 
@@ -24,12 +24,12 @@ Review drafts use MongoDB rate limits and these server-only settings.
 - `OPENAI_API_KEY` — OpenAI project API key.
 - `OPENAI_REVIEW_MODEL` — optional model override; defaults to `gpt-6-luna`.
 
-In Vercel, add them under the OneQR project's **Settings → Environment
+In Vercel, add them under the Single QR project's **Settings → Environment
 Variables** for the environments you use, then redeploy. Never prefix these
 secrets with `NEXT_PUBLIC_`, commit them, or paste them into chat. For local
 development, put them in the ignored `.env.local` file.
 
 Customers must explicitly agree before their rating, selected experience
-details, and optional notes are sent to OpenAI. OneQR does not save review text;
+details, and optional notes are sent to OpenAI. Single QR does not save review text;
 the customer edits and posts the copied draft on Google themselves. Draft
 generation is limited to three requests per visitor per ten-minute window.

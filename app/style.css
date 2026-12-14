@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OneQR Design System & Theme
+   Single QR Design System & Theme
    ========================================================================== */
 
 :root {
@@ -2528,9 +2528,9 @@ button.secondary:hover,
 }
 
 /* Vendor access */
-.vendor-entry { max-width: 1050px; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 7vw, 100px); }
+.vendor-entry { max-width: 1100px; min-height: auto; padding: clamp(48px, 6vw, 84px) 0; grid-template-columns: 1.25fr 1fr; gap: clamp(30px, 5vw, 72px); }
 .vendor-logo { display: flex; align-items: center; gap: 10px; font-size: 1.65rem; font-weight: 800; letter-spacing: -.06em; }
-.vendor-intro h1 { font-size: clamp(2.6rem, 5vw, 4.1rem); line-height: 1.03; letter-spacing: -.065em; margin: 42px 0 20px; color: #181918; }
+.vendor-intro h1 { font-size: clamp(2.25rem, 4.05vw, 3.55rem); line-height: 1.1; letter-spacing: -.06em; margin: 0 0 20px; color: #181918; }
 .vendor-intro p, .access-card > p { color: #60615d; line-height: 1.6; margin: 0; }
 .vendor-intro p { max-width: 425px; font-size: 1.06rem; }
 .vendor-features, .vendor-features span { display: flex; align-items: center; gap: 7px; }
@@ -2557,7 +2557,57 @@ button.secondary:hover,
 @media (max-width: 800px) {
   .vendor-entry { grid-template-columns: minmax(0,1fr); max-width: 460px; gap: 22px; padding: 26px 0; min-height: auto; }
   .vendor-logo { justify-content: center; }
-  .vendor-intro h1, .vendor-intro p, .vendor-features { display: none; }
+  .vendor-intro h1 { font-size: clamp(1.8rem, 7.9vw, 2.25rem); margin: 0 0 10px; }
+  .vendor-intro p { font-size: .94rem; line-height: 1.5; }
+  .vendor-features { display: none; }
   .access-card { padding: 22px 18px; border-radius: 18px; }
   .access-modes button { font-size: .81rem; }
+}
+
+/* Single QR public homepage */
+.site-masthead, .business-guide { width: min(1100px, calc(100% - 40px)); margin: auto; }
+.site-masthead, .site-masthead nav, .business-guide footer, .tap-card > div {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.site-masthead { padding: 22px 0; border-bottom: 1px solid var(--border-subtle); }
+.site-masthead nav { gap: clamp(18px, 3vw, 36px); font-size: .92rem; font-weight: 600; }
+.site-masthead .vendor-logo:hover { text-decoration: none; }
+.business-guide section { padding: clamp(46px, 6vw, 80px) 0; border-top: 1px solid #dedfda; }
+.business-guide h2 { font-size: clamp(1.8rem, 3.3vw, 2.6rem); line-height: 1.12; letter-spacing: -.05em; margin: 0; }
+.business-guide h3 { font-size: 1.23rem; margin: 18px 0 0; letter-spacing: -.03em; }
+.business-guide p { font-size: 1rem; color: #535852; line-height: 1.65; margin: 12px 0 0; }
+.business-guide .guide-kicker { font-size: .76rem; letter-spacing: .12em; text-transform: uppercase; color: #20604e; font-weight: 750; margin: 0 0 10px; }
+.guide-steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; counter-reset: step; list-style: none; padding: 0; margin: 32px 0 0; }
+.guide-steps li { border-radius: 18px; background: white; border: 1px solid #e3e4df; padding: clamp(20px,2.45vw,32px); }
+.guide-steps li::before { counter-increment: step; content: "0" counter(step); color: #20604e; font-weight: 700; font-size: .9rem; }
+.business-guide #nfc, .business-guide #faq { display: grid; gap: clamp(32px,6vw,82px); grid-template-columns: 1fr 1.2fr; align-items: center; }
+.business-guide #nfc a { display: inline-block; color: #15513e; font-weight: 700; margin-top: 22px; }
+.tap-example { margin: 0; padding: 42px 24px 22px; background: #deebe5; border-radius: 24px; }
+.tap-card { margin: auto; width: min(100%,346px); aspect-ratio: 1.64; padding: 22px; display: grid; gap: 18px; border-radius: 18px; color: white; background: linear-gradient(130deg,#102939 45%,#1c514a); box-shadow: 0 12px 18px #173b3424; transform: rotate(-4deg); }
+.tap-card b { font-size: 1.45rem; letter-spacing: -.055em; }
+.tap-card > div:last-child { align-items: end; }
+.tap-card span { font-weight: 600; font-size: 1rem; line-height: 1.3; color: #acf1d3; }
+.tap-example figcaption { color: #355b50; margin-top: 32px; text-align: center; font-size: .82rem; }
+.business-guide #faq { grid-template-columns: 1fr 2fr; align-items: start; }
+.business-guide details { border-bottom: 1px solid #dadcd6; padding: 18px 0; }
+.business-guide details:first-child { padding-top: 0; }
+.business-guide summary { display: flex; justify-content: space-between; gap: 16px; font-weight: 650; font-size: 1.05rem; line-height: 1.4; cursor: pointer; }
+.business-guide summary::-webkit-details-marker { display: none; }
+.business-guide summary::after { content: '+'; }
+.business-guide details[open] summary::after { content: '−'; }
+.business-guide footer { padding: 25px 0 40px; border-top: 1px solid var(--border-subtle); gap: 12px; font-size: .88rem; }
+@media (max-width: 800px) {
+  .site-masthead, .business-guide { max-width: 460px; }
+  .site-masthead { padding: 16px 0; }
+  .site-masthead .vendor-logo { font-size: 1.24rem; gap: 7px; }
+  .vendor-logo svg { width: 29px; height: 29px; }
+  .site-masthead nav { font-size: .82rem; gap: 13px; }
+  .site-masthead nav a:first-child { display: none; }
+  .guide-steps, .business-guide #nfc, .business-guide #faq { grid-template-columns: minmax(0,1fr); }
+  .guide-steps { gap: 12px; margin-top: 20px; }
+  .business-guide h3 { margin-top: 10px; }
+  .tap-example { order: 1; padding: 26px 18px 18px; }
+  .tap-card { padding: 16px; }
+  .tap-card svg[role="img"] { width: 88px; height: 88px; }
+  .tap-card span { font-size: .88rem; }
 }

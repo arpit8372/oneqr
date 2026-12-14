@@ -1,8 +1,10 @@
-import './style.css';
+﻿import './style.css';
+import { siteOrigin } from '../lib/app-origin';
 
 export const metadata = {
-  title: 'OneQR',
-  description: 'Manage your OneQR business workspace.',
+  metadataBase: new URL(siteOrigin),
+  applicationName: 'Single QR',
+  title: { default: 'Single QR', template: '%s | Single QR' },
 };
 
 export default function Layout({ children }) {

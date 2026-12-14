@@ -289,7 +289,7 @@ export default function ReviewAssistant({ businessCategory, reviewServices, publ
                   onChange={(event) => setConsented(event.target.checked)}
                 />
                 <span>
-                  Send my selected services, experience, rating, notes and the business category and city to OpenAI. I will leave out personal and payment details. OneQR stores a draft fingerprint to avoid repeats and a temporary IP hash for rate limits. OpenAI&apos;s API terms apply.
+                  Send my selected services, experience, rating, notes and the business category and city to OpenAI. I will leave out personal and payment details. Single QR stores a draft fingerprint to avoid repeats and a temporary IP hash for rate limits. OpenAI&apos;s API terms apply.
                 </span>
               </label>
 

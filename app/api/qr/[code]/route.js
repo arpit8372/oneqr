@@ -24,7 +24,7 @@ export async function GET(request, { params }) {
     'Content-Type': format === 'svg' ? 'image/svg+xml; charset=utf-8' : 'image/png',
   });
   if (url.searchParams.get('download') === '1') {
-    headers.set('Content-Disposition', `attachment; filename="oneqr-${qr.code}.${format}"`);
+    headers.set('Content-Disposition', `attachment; filename="single-qr-${qr.code}.${format}"`);
   }
   let image;
   try {

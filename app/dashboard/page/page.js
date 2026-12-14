@@ -132,7 +132,7 @@ const errorMessages = {
   link: 'Check the enabled buttons and links. WhatsApp and Instagram need valid entries.',
   'review-url': 'Add a valid Google Review link before turning that button on.',
   publish: 'Could not publish your page. Check the details and try again.',
-  subscription: 'Your account plan is not active yet. Ask your OneQR admin to activate it, then publish again.',
+  subscription: 'Your account plan is not active yet. Ask your Single QR admin to activate it, then publish again.',
   qr: 'Your page was published, but its QR code could not be loaded or created. Try Publish again.',
 };
 

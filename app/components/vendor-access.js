@@ -26,13 +26,13 @@ export default function VendorAccess({ initialSignup, message, configured }) {
   }
 
   return (
-    <section className="access-card" aria-labelledby="access-title">
+    <section id="account" className="access-card" aria-labelledby="access-title">
       <div className="access-modes" role="group" aria-label="Vendor account">
         <button type="button" aria-pressed={!signup} onClick={() => switchMode(false)}>Sign in</button>
         <button type="button" aria-pressed={signup} onClick={() => switchMode(true)}>Create account</button>
       </div>
       <h2 id="access-title">{signup ? 'Create your account' : 'Welcome back'}</h2>
-      <p>{signup ? 'Set up your business profile. Your QR code will be ready after superadmin approval.' : 'Sign in to manage your business page and QR codes.'}</p>
+      {signup && <p>Your QR code unlocks after approval.</p>}
       {!configured && <p role="alert" className="notice error-notice">Account access is temporarily unavailable.</p>}
       <form key={signup ? 'signup' : 'login'} action={authenticate.bind(null, signup ? 'signup' : 'login')}
         onSubmit={event => {
@@ -62,6 +62,7 @@ export default function VendorAccess({ initialSignup, message, configured }) {
         {error && <p role="alert" className="notice error-notice">{error}</p>}
         <Submit signup={signup} configured={configured} />
       </form>
+      {signup && <small>Read our <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</small>}
     </section>
   );
 }

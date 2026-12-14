@@ -2580,15 +2580,7 @@ button.secondary:hover,
 .guide-steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; counter-reset: step; list-style: none; padding: 0; margin: 32px 0 0; }
 .guide-steps li { border-radius: 18px; background: white; border: 1px solid #e3e4df; padding: clamp(20px,2.45vw,32px); }
 .guide-steps li::before { counter-increment: step; content: "0" counter(step); color: #20604e; font-weight: 700; font-size: .9rem; }
-.business-guide #nfc, .business-guide #faq { display: grid; gap: clamp(32px,6vw,82px); grid-template-columns: 1fr 1.2fr; align-items: center; }
-.business-guide #nfc a { display: inline-block; color: #15513e; font-weight: 700; margin-top: 22px; }
-.tap-example { margin: 0; padding: 42px 24px 22px; background: #deebe5; border-radius: 24px; }
-.tap-card { margin: auto; width: min(100%,346px); aspect-ratio: 1.64; padding: 22px; display: grid; gap: 18px; border-radius: 18px; color: white; background: linear-gradient(130deg,#102939 45%,#1c514a); box-shadow: 0 12px 18px #173b3424; transform: rotate(-4deg); }
-.tap-card b { font-size: 1.45rem; letter-spacing: -.055em; }
-.tap-card > div:last-child { align-items: end; }
-.tap-card span { font-weight: 600; font-size: 1rem; line-height: 1.3; color: #acf1d3; }
-.tap-example figcaption { color: #355b50; margin-top: 32px; text-align: center; font-size: .82rem; }
-.business-guide #faq { grid-template-columns: 1fr 2fr; align-items: start; }
+.business-guide #faq { display:grid; gap:26px; grid-template-columns: 1fr 2fr; align-items: start; }
 .business-guide details { border-bottom: 1px solid #dadcd6; padding: 18px 0; }
 .business-guide details:first-child { padding-top: 0; }
 .business-guide summary { display: flex; justify-content: space-between; gap: 16px; font-weight: 650; font-size: 1.05rem; line-height: 1.4; cursor: pointer; }
@@ -2603,11 +2595,67 @@ button.secondary:hover,
   .vendor-logo svg { width: 29px; height: 29px; }
   .site-masthead nav { font-size: .82rem; gap: 13px; }
   .site-masthead nav a:first-child { display: none; }
-  .guide-steps, .business-guide #nfc, .business-guide #faq { grid-template-columns: minmax(0,1fr); }
+  .guide-steps, .business-guide #faq { grid-template-columns: minmax(0,1fr); }
   .guide-steps { gap: 12px; margin-top: 20px; }
   .business-guide h3 { margin-top: 10px; }
-  .tap-example { order: 1; padding: 26px 18px 18px; }
-  .tap-card { padding: 16px; }
-  .tap-card svg[role="img"] { width: 88px; height: 88px; }
-  .tap-card span { font-size: .88rem; }
+}
+
+.single-home { background: radial-gradient(ellipse at 15% 15%,#e1f4e8,transparent 38%),#f7f8f5; }
+.single-home .vendor-intro { text-align:center; min-width:0; }
+.vendor-intro h1 { font-size:clamp(1.85rem,3.65vw,3.3rem); margin-bottom:8px; }
+.vendor-intro em { color:#157357; font-style:normal; }
+.vendor-intro p { margin:auto; }
+.account-link { padding:9px 16px; border-radius:40px; background:#103b32; color:white; }
+.access-card { scroll-margin:20px; box-shadow:0 22px 60px #123c3010; }
+.access-card small { display:block; text-align:center; margin-top:14px; }
+.access-card small a,.info-page article a { color:#12654a; text-decoration:underline; }
+.single-home .access-submit { background:#103b32; color:white; }
+.tap-example { position:relative; width:min(100%,470px); aspect-ratio:1.55; margin:14px auto 0; isolation:isolate; container-type:inline-size; }
+.tap-example::before { content:''; position:absolute; inset:4% 1%; background:radial-gradient(#57937955 1px,transparent 1.3px) center / 14px 14px; mask-image:radial-gradient(ellipse,black 48%,transparent 74%); }
+.tap-card,.card-back { position:absolute; width:65%; height:61%; border-radius:3.6cqw; box-shadow:0 4cqw 6cqw -2cqw #0b241e55,inset 0 1px 1px #ffffff80; }
+.card-back { top:12%; left:22%; background:linear-gradient(125deg,#e3fc94,#7de4ac); transform:rotate(10deg); text-align:right; padding:3cqw; font-weight:800; font-size:2.7cqw; color:#125139; }
+.tap-card { left:16%; top:22%; transform:rotate(-8deg); background:linear-gradient(120deg,#112924 22%,#194c41 70%,#0a211c); padding:4cqw; display:flex; flex-direction:column; justify-content:space-between; color:white; overflow:hidden; }
+.engraving { position:absolute; inset:0; width:100%; height:100%; stroke:#98ffce55; stroke-width:.65; fill:none; }
+.tap-card > div { position:relative; }
+.tap-card b { font-size:4.8cqw; letter-spacing:-.06em; }
+.tap-card span { font-size:3cqw; color:#dbffa1; font-weight:650; }
+.tap-card > div:last-child { align-items:end; }
+.tap-card svg[role=img] { width:17cqw; height:17cqw; }
+.tap-card svg[width="34"] { width:7cqw; height:7cqw; }
+.card-icons i { position:absolute; display:grid; place-items:center; background:white; width:11cqw; aspect-ratio:1; box-shadow:0 2cqw 5cqw #06251825; border-radius:32%; }
+.card-icons svg { width:57%; height:57%; }
+.card-icons i:first-child { left:6%; top:39%; transform:rotate(-12deg); }
+.card-icons i:nth-child(2) { right:10%; top:40%; transform:rotate(12deg); }
+.card-icons i:last-child { left:45%; bottom:3%; transform:rotate(7deg); }
+@media (prefers-reduced-motion:no-preference) {
+  .tap-card { animation:deal .85s ease-out; }
+  .card-icons i { animation:lift 1.8s ease-in-out 2; }
+  .card-icons i:nth-child(2) { animation-delay:.32s; }
+  .card-icons i:last-child { animation-delay:.6s; }
+}
+@keyframes deal { from { transform:translate(5%,-8%) rotate(9deg); } }
+@keyframes lift { 50% { translate:0 -1.7cqw; } }
+.business-guide #nfc { margin-top:12px; }
+.public-footer,.public-footer nav { display:flex; flex-wrap:wrap; gap:14px 22px; }
+.info-page .site-masthead { width:100%; }
+.info-page article { max-width:700px; margin:55px auto; }
+.info-page article h1 { font-size:clamp(2rem,5vw,3.6rem); letter-spacing:-.055em; }
+.info-page article h2 { font-size:1.32rem; letter-spacing:-.025em; }
+.info-page article div { margin:30px 0; }
+@media(max-width:800px) {
+  .site-masthead { padding:12px 0; }
+  .vendor-entry { padding:20px 0 32px; gap:10px; }
+  .vendor-intro h1 { font-size:clamp(1.56rem,7.5vw,2.25rem); }
+  .vendor-intro p { font-size:clamp(.77rem,3.55vw,.94rem); }
+  .tap-example { width:min(85%,300px); margin-top:4px; }
+  .access-card { padding:16px; }
+  .access-card h2 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .access-card > p { margin-top:10px; font-size:.85rem; }
+  .access-card form { margin-top:14px; gap:12px; }
+  .business-guide section { padding:30px 0; }
+  .guide-steps li { padding:14px; display:grid; grid-template-columns:auto 1fr; column-gap:15px; }
+  .guide-steps li::before { grid-row:span 2; }
+  .guide-steps h3 { margin:0; font-size:1rem; }
+  .guide-steps p { margin:4px 0 0; font-size:.88rem; line-height:1.4; }
+  .business-guide summary { font-size:.95rem; }
 }

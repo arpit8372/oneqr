@@ -1,4 +1,6 @@
-﻿import QRCode from 'qrcode';
+﻿import { Footer } from './public-footer';
+import { WhatsAppIcon, StarIcon, LocationIcon } from './icons';
+import QRCode from 'qrcode';
 import { siteOrigin } from '../../lib/app-origin';
 
 const url = siteOrigin + '/';
@@ -49,7 +51,7 @@ export function SiteSchema() {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />;
 }
 
-function CardExample() {
+export function CardExample() {
   const { modules } = QRCode.create(url);
   const marks = [];
   for (let row = 0; row < modules.size; row++) {
@@ -59,21 +61,29 @@ function CardExample() {
   }
   return (
     <figure className="tap-example">
+      <div className="card-back" aria-hidden="true">NFC</div>
       <div className="tap-card">
+        <svg className="engraving" aria-hidden="true" viewBox="0 0 320 190" preserveAspectRatio="none">
+          {Array.from({length: 28}, (_, i) => (
+            <path key={i} d={`M-5 ${60+i*2} C115 ${20+i*6} 134 ${156-i*5} 330 ${-28+i*6}`} />
+          ))}
+        </svg>
         <div><b>Single QR</b>
           <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
             <path d="M7 14Q10 18 7 22 M13 10Q19 18 13 26 M19 6Q28 18 19 30 M25 2Q37 18 25 34" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
           </svg>
         </div>
         <div>
-          <span>Scan or tap<br />to connect</span>
+          <span>Tap or scan</span>
           <svg width="102" height="102" viewBox={[-4, -4, modules.size + 8, modules.size + 8].join(' ')} role="img" aria-label="Sample QR code linking to the Single QR homepage">
             <rect x="-4" y="-4" width="100%" height="100%" fill="white" rx="2" />
             <path d={marks.join('')} fill="#101a28" shapeRendering="crispEdges" />
           </svg>
         </div>
       </div>
-      <figcaption>Example card · Scan this code to open singleqr.tech</figcaption>
+      <div className="card-icons" aria-hidden="true">
+        <i><WhatsAppIcon size={26} /></i><i><StarIcon size={22} /></i><i><LocationIcon size={23} /></i>
+      </div>
     </figure>
   );
 }
@@ -83,30 +93,24 @@ export function BusinessGuide() {
     <div className="business-guide">
       <section id="how-it-works">
         <p className="guide-kicker">How it works</p>
-        <h2>Set up your dynamic QR code</h2>
+        <h2>Your first QR code</h2>
         <ol className="guide-steps">
-          <li><h3>Build your page</h3><p>Add your logo, business details and links. A café can show a menu and guest Wi-Fi. A salon can put WhatsApp bookings and directions first.</p></li>
-          <li><h3>Get your code</h3><p>Submit your profile for approval. Once your plan is active, download your QR code as a PNG for screens or an SVG for printing.</p></li>
-          <li><h3>See what gets used</h3><p>Name a code for each location. Compare how often customers scan a table stand and how often they tap a link on your page.</p></li>
+          <li><h3>Add your links</h3><p>WhatsApp, Google reviews, maps or a menu.</p></li>
+          <li><h3>Get your QR code</h3><p>Download after approval and plan activation.</p></li>
+          <li><h3>Track taps and scans</h3><p>See which links customers use most.</p></li>
         </ol>
-      </section>
-      <section id="nfc">
-        <CardExample />
-        <div>
-          <p className="guide-kicker">Tap or scan</p>
-          <h2>Use your link with NFC cards, chips and tags</h2>
-          <p>Already have a writable NFC business card or tag? Copy the destination URL from QR Codes in your dashboard. Use an NFC writing app to save it as a URL on the chip, then test it with a compatible phone.</p>
-          <p>Print the QR code on the same card so customers can also scan it with their camera. Single QR provides the page and link. You supply the NFC hardware.</p>
-          <a href="#account">Set up your business page ↑</a>
-        </div>
+        <details id="nfc">
+          <summary>Using NFC cards, chips or tags?</summary>
+          <p>Copy the link from QR Codes in your dashboard. Use an NFC writing app to save it as a URL on your own writable card or tag. Test with a compatible phone and print the QR code as a backup.</p>
+        </details>
       </section>
       <section id="faq">
-        <div><p className="guide-kicker">FAQ</p><h2>Questions about Single QR</h2></div>
+        <h2>FAQs</h2>
         <div>{questions.map(([question, answer]) => (
           <details key={question}><summary>{question}</summary><p>{answer}</p></details>
         ))}</div>
       </section>
-      <footer><strong>Single QR</strong><a href="#account">Sign in or create an account ↑</a></footer>
+      <Footer />
     </div>
   );
 }

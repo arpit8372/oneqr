@@ -1,8 +1,8 @@
 ﻿import { siteOrigin } from '../lib/app-origin';
-import { BusinessGuide, SiteSchema, homeMetadata } from './components/business-guide';
+import { CardExample, BusinessGuide, SiteSchema, homeMetadata } from './components/business-guide';
 import { redirect } from 'next/navigation';
 import { isConfigured, getClient } from '../lib/client';
-import { QrBrandIcon, StarIcon, WhatsAppIcon, LocationIcon } from './components/icons';
+import { QrBrandIcon } from './components/icons';
 import VendorAccess from './components/vendor-access';
 
 export const metadata = homeMetadata;
@@ -30,19 +30,15 @@ export default async function Home({ searchParams }) {
         <a className="vendor-logo" href={siteOrigin}><QrBrandIcon size={36} /> Single QR</a>
         <nav aria-label="Explore Single QR">
           <a href="#how-it-works">How it works</a>
-          <a href="#nfc">NFC cards</a>
-          <a href="#faq">FAQ</a>
+          <a href="/help">Help</a>
+          <a className="account-link" href="#account">Account</a>
         </nav>
       </header>
-      <div className="entry vendor-entry" id="account">
+      <div className="entry vendor-entry">
         <section className="vendor-intro">
-          <h1>One business page.<br />Scan or tap to open.</h1>
-          <p>Single QR connects a dynamic QR code or NFC business card to your Google reviews, WhatsApp, directions and more. Change your links without reprinting your code.</p>
-          <div className="vendor-features">
-            <span><WhatsAppIcon size={19} /> WhatsApp</span>
-            <span><LocationIcon size={18} /> Directions</span>
-            <span><StarIcon size={17} /> Google reviews</span>
-          </div>
+          <h1>One tap. <em>All your links.</em></h1>
+          <p>Share your business by QR code or NFC card.</p>
+          <CardExample />
         </section>
         <VendorAccess key={(mode || 'login') + notice} initialSignup={mode === 'signup'} message={message} configured={configured} />
       </div>
